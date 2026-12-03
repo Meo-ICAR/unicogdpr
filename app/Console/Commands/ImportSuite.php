@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Company;
 use App\Services\SuiteImport\ClientControllerImporter;
 use App\Services\SuiteImport\EmployeeImporter;
 use App\Services\SuiteImport\ExternalProcessorImporter;
@@ -13,6 +14,7 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
@@ -78,14 +80,19 @@ class ImportSuite extends Command
                 $currentArea = 'società';
 
                 try {
-                    $companies = $resolver->resolve($vatNumber);
+                    $useApi = filled(config('suite_import.organigramma_api.url'));
+                    $needsSuiteDatabase = array_diff($companyAreas, $useApi ? [self::AREA_EMPLOYEES] : []) !== [];
+                    $local = $needsSuiteDatabase ? null : $resolver->resolveLocal($vatNumber);
+                    $companies = $needsSuiteDatabase ? $resolver->resolve($vatNumber) : ['local' => $local, 'suite' => null];
 
                     foreach ($companyAreas as $area) {
                         $currentArea = $area;
                         $results[] = [
                             'area' => $area,
                             'company' => (string) $companies['local']->id,
-                            'report' => $this->importerFor($area)->import($companies['local'], $companies['suite']),
+                            'report' => $useApi && $area === self::AREA_EMPLOYEES
+                                ? $this->importEmployeesFromApi($companies['local'], $vatNumber)
+                                : $this->importerFor($area)->import($companies['local'], $companies['suite']),
                         ];
                     }
                 } catch (QueryException) {
@@ -104,6 +111,29 @@ class ImportSuite extends Command
         $this->logCounts($results);
 
         return $failed ? self::FAILURE : self::SUCCESS;
+    }
+
+    /**
+     * Organigramma dall'API di unicooam: nessuna lettura del database della suite.
+     */
+    private function importEmployeesFromApi(Company $local, string $vatNumber): ImportReport
+    {
+        $response = Http::withHeaders(['X-Api-Key' => (string) config('suite_import.organigramma_api.key')])
+            ->acceptJson()
+            ->timeout((int) config('suite_import.organigramma_api.timeout', 30))
+            ->get((string) config('suite_import.organigramma_api.url'), ['partita_iva' => $vatNumber]);
+
+        if (! $response->successful()) {
+            throw new RuntimeException("API organigramma non disponibile (HTTP {$response->status()}).");
+        }
+
+        $persone = $response->json('persone');
+
+        if (! is_array($persone)) {
+            throw new RuntimeException("Risposta dell'API organigramma non valida.");
+        }
+
+        return app(EmployeeImporter::class)->importFromApi($local, array_values($persone));
     }
 
     /**

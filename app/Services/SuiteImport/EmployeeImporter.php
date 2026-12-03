@@ -10,6 +10,7 @@ use App\Models\Suite\SuiteCompany;
 use App\Models\Suite\SuiteEmployee;
 use App\Services\SuiteImport\Concerns\ImportsBySourceKey;
 use Illuminate\Support\Facades\DB;
+use RuntimeException;
 
 class EmployeeImporter
 {
@@ -160,6 +161,164 @@ class EmployeeImporter
         });
 
         return $report;
+    }
+
+    /**
+     * Importa l'organigramma dalla risposta di GET /api/organigramma di unicooam.
+     *
+     * Stesse regole di `import()`: chi manca nella risposta viene disattivato, mai cancellato;
+     * eliminati e anonimizzati in locale non si toccano; i valori vuoti non sovrascrivono.
+     * La chiave di origine resta `unicosuite:employees` + id dipendente, come prima.
+     *
+     * @param  list<array<string, mixed>>  $persone
+     */
+    public function importFromApi(Company $local, array $persone): ImportReport
+    {
+        if ($persone === []) {
+            throw new RuntimeException("L'API non ha restituito persone: importazione annullata, nessuno viene disattivato.");
+        }
+
+        $report = new ImportReport;
+
+        DB::transaction(function () use ($local, $persone, $report): void {
+            $typeIdsByName = $this->employeeTypeIdsByName();
+
+            /** @var list<array{model: Employee, status: string}> $records */
+            $records = [];
+
+            /** @var array<string, int> $localIdsBySourceId */
+            $localIdsBySourceId = [];
+
+            /** @var array<int, string> $managerSourceIds local id => id del responsabile nell'API */
+            $managerSourceIds = [];
+
+            /** @var array<int, true> $claimedIds */
+            $claimedIds = [];
+
+            foreach ($persone as $row) {
+                $sourceId = (string) ($row['id'] ?? '');
+
+                if ($sourceId === '' || ! empty($row['eliminato'])) {
+                    continue;
+                }
+
+                $prepared = $this->attributesFromApi($row, $local, $typeIdsByName);
+
+                if ($prepared === null) {
+                    $report->skipped("persona API {$sourceId} senza nome");
+
+                    continue;
+                }
+
+                $result = $this->upsert(self::SOURCE_EMPLOYEES, $sourceId, $prepared['attributes'], $prepared['namesFromSplit'], $claimedIds);
+
+                if ($result['status'] === 'trashed') {
+                    $report->skipped("persona API {$sourceId} eliminata in locale");
+
+                    continue;
+                }
+
+                if ($result['status'] === 'anonymized') {
+                    $report->skipped("dipendente locale {$result['model']->id} anonimizzato");
+
+                    continue;
+                }
+
+                $records[] = $result;
+                $id = (int) $result['model']->id;
+                $localIdsBySourceId[$sourceId] = $id;
+
+                if (! empty($row['responsabile_id'])) {
+                    $managerSourceIds[$id] = (string) $row['responsabile_id'];
+                }
+            }
+
+            foreach ($records as $index => $record) {
+                $model = $record['model'];
+                $managerLocalId = $localIdsBySourceId[$managerSourceIds[(int) $model->id] ?? ''] ?? null;
+
+                if ($managerLocalId === null || $managerLocalId === (int) $model->id) {
+                    continue;
+                }
+
+                $model->coordinated_by_id = $managerLocalId;
+
+                if ($model->isDirty()) {
+                    $model->save();
+
+                    if ($record['status'] === 'unchanged') {
+                        $records[$index]['status'] = 'updated';
+                    }
+                }
+            }
+
+            foreach ($records as $record) {
+                $this->countStatus($report, $record['status']);
+            }
+
+            $this->deactivateMissing($local, array_keys($claimedIds), $report);
+        });
+
+        return $report;
+    }
+
+    /**
+     * @param  array<string, mixed>  $row
+     * @param  array<string, int>  $typeIdsByName
+     * @return array{attributes: array<string, mixed>, namesFromSplit: bool}|null null se la riga non ha nome
+     */
+    private function attributesFromApi(array $row, Company $local, array $typeIdsByName): ?array
+    {
+        $firstName = trim((string) ($row['nome'] ?? ''));
+        $lastName = trim((string) ($row['cognome'] ?? ''));
+        $namesFromSplit = false;
+
+        if ($firstName === '' && $lastName === '') {
+            $fullName = trim((string) ($row['nominativo'] ?? ''));
+
+            if ($fullName === '') {
+                return null;
+            }
+
+            $namesFromSplit = true;
+            [$firstName, $lastName] = $this->splitName($fullName);
+        } elseif ($firstName === '') {
+            $firstName = self::MISSING_FIRST_NAME;
+        } elseif ($lastName === '') {
+            $lastName = $firstName;
+            $firstName = self::MISSING_FIRST_NAME;
+        }
+
+        $roles = [];
+
+        foreach ((array) ($row['ruoli'] ?? []) as $role) {
+            $name = is_array($role) ? trim((string) ($role['nome'] ?? '')) : '';
+
+            if ($name !== '') {
+                $roles[] = $name;
+            }
+        }
+
+        $isExternal = (bool) ($row['esterno'] ?? false);
+        $employer = is_array($row['datore_di_lavoro'] ?? null) ? $this->firstFilled($row['datore_di_lavoro']['denominazione'] ?? null) : null;
+
+        return [
+            'attributes' => [
+                'company_id' => $local->id,
+                'first_name' => $firstName,
+                'last_name' => $lastName,
+                'email' => $this->firstFilled($row['email'] ?? null),
+                'phone' => $this->firstFilled($row['telefono'] ?? null),
+                'is_active' => (bool) ($row['attivo'] ?? true),
+                'employee_roles' => $roles,
+                'is_external' => $isExternal,
+                'employee_type_id' => isset($roles[0]) ? ($typeIdsByName[mb_strtolower($roles[0])] ?? null) : null,
+                'department' => $isExternal ? $employer : null,
+                'hired_at' => $this->dateOrNull($row['data_inizio'] ?? null),
+                'terminated_at' => $this->dateOrNull($row['data_cessazione'] ?? null),
+            ],
+            'namesFromSplit' => $namesFromSplit,
+        ];
     }
 
     /**

@@ -19,13 +19,23 @@ class SuiteCompanyResolver
     {
         $suite = $this->findSuiteCompany($vatNumber);
 
+        return ['suite' => $suite, 'local' => $this->resolveLocal($vatNumber)];
+    }
+
+    /**
+     * Societa' locale per partita IVA, senza leggere il database della suite.
+     *
+     * @throws RuntimeException se manca la societa' locale
+     */
+    public function resolveLocal(string $vatNumber): Company
+    {
         $local = Company::query()->where('vat_number', $vatNumber)->first();
 
         if ($local === null) {
             throw new RuntimeException("Societa' con partita IVA {$vatNumber} assente in unicogdpr.");
         }
 
-        return ['suite' => $suite, 'local' => $local];
+        return $local;
     }
 
     /**

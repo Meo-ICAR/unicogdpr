@@ -15,6 +15,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | API organigramma di unicooam
+    |--------------------------------------------------------------------------
+    |
+    | Se `url` e' valorizzato, l'area «organigramma» di suite:import legge le
+    | persone da GET /api/organigramma (intestazione X-Api-Key) invece che dal
+    | database della suite. La chiave sta solo nel .env.
+    |
+    */
+    'organigramma_api' => [
+        'url' => env('ORGANIGRAMMA_API_URL'),
+        'key' => env('ORGANIGRAMMA_API_KEY'),
+        'timeout' => 30,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | App della suite le cui risorse alimentano i permessi dei ruoli
     |--------------------------------------------------------------------------
     |
