@@ -1,0 +1,160 @@
+<?php
+
+namespace App\Filament\Widgets;
+
+use App\Filament\Widgets\Concerns\IsCollapsible;
+use App\Models\ExternalProcessor;
+use Filament\Facades\Filament;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Filament\Widgets\TableWidget as BaseWidget;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
+use pxlrbt\FilamentExcel\Actions\ExportAction;
+use pxlrbt\FilamentExcel\Exports\ExcelExport;
+
+/**
+ * Fornitori (responsabili esterni) dell'azienda selezionata con lo stato
+ * della nomina art. 28 GDPR, esportabile in Excel.
+ *
+ * Stato della nomina, in ordine di priorità: atto di nomina (tipo documento
+ * 21) in attesa di firma; atto agli atti (firmato); nomina già integrata nel
+ * contratto (flag has_dpa_signed senza atto separato); da predisporre.
+ */
+class SupplierNominationsWidget extends BaseWidget
+{
+    use IsCollapsible;
+
+    protected string $view = 'filament.widgets.collapsible-table-widget';
+
+    protected static ?int $sort = 12;
+
+    protected int|string|array $columnSpan = 'full';
+
+    protected static ?string $heading = '🤝 Fornitori e nomine art. 28 GDPR';
+
+    private const NOMINATION_DOCUMENT_TYPE_ID = 21;
+
+    private const CONTRACT_DOCUMENT_TYPE_ID = 54;
+
+    /**
+     * @var array<string, string>
+     */
+    private const STATES = [
+        'pending' => 'In attesa firma',
+        'filed' => 'Agli atti',
+        'in_contract' => 'Nel contratto',
+        'missing' => 'Da predisporre',
+    ];
+
+    /**
+     * @var array<string, string>
+     */
+    private const STATE_COLORS = [
+        'pending' => 'warning',
+        'filed' => 'success',
+        'in_contract' => 'info',
+        'missing' => 'danger',
+    ];
+
+    public function getWidgetBadge(): ?string
+    {
+        $count = $this->baseQuery()
+            ->whereRaw('('.$this->stateSql().') = ?', ['missing'])
+            ->count();
+
+        return $count > 0 ? (string) $count : null;
+    }
+
+    public function getWidgetBadgeColor(): string
+    {
+        return 'danger';
+    }
+
+    /**
+     * Sottoquery EXISTS su un documento di tipo 21 dell'ordinario fornitore.
+     */
+    private static function nominationExists(string $statusCondition): string
+    {
+        return 'EXISTS (SELECT 1 FROM documents d WHERE d.documentable_type = \'external_processor\''
+            .' AND d.documentable_id = external_processors.id AND d.deleted_at IS NULL'
+            .' AND d.document_type_id = '.self::NOMINATION_DOCUMENT_TYPE_ID
+            ." AND {$statusCondition})";
+    }
+
+    private function stateSql(): string
+    {
+        $pendingStatuses = "d.status IN ('pending', 'draft', 'sent')";
+
+        return 'CASE'
+            .' WHEN '.self::nominationExists($pendingStatuses).' THEN \'pending\''
+            .' WHEN '.self::nominationExists("NOT ({$pendingStatuses})").' THEN \'filed\''
+            .' WHEN external_processors.has_dpa_signed = 1 THEN \'in_contract\''
+            .' ELSE \'missing\' END';
+    }
+
+    private function baseQuery(): Builder
+    {
+        return ExternalProcessor::query()->where('company_id', Filament::getTenant()?->getKey());
+    }
+
+    public function table(Table $table): Table
+    {
+        return $table
+            ->query(
+                $this->baseQuery()
+                    ->select('external_processors.*')
+                    ->selectRaw('('.$this->stateSql().') as nomination_state')
+                    ->withCount(['documents as contracts_count' => fn (Builder $query) => $query->where('document_type_id', self::CONTRACT_DOCUMENT_TYPE_ID)])
+            )
+            ->defaultSort('name')
+            ->columns([
+                TextColumn::make('name')
+                    ->label('Fornitore')
+                    ->weight('bold')
+                    ->searchable()
+                    ->sortable(),
+                TextColumn::make('processing_description')
+                    ->label('Servizio')
+                    ->limit(70)
+                    ->tooltip(fn (ExternalProcessor $record): ?string => $record->processing_description)
+                    ->searchable(),
+                TextColumn::make('contract')
+                    ->label('Contratto')
+                    ->state(fn (ExternalProcessor $record): string => $record->contracts_count > 0
+                        ? 'Sì'.($record->contracts_count > 1 ? " ({$record->contracts_count})" : '')
+                        : 'No')
+                    ->sortable(query: fn (Builder $query, string $direction): Builder => $query->orderBy('contracts_count', $direction)),
+                TextColumn::make('contract_date')
+                    ->label('Data contratto')
+                    ->date('d/m/Y')
+                    ->sortable(),
+                TextColumn::make('nomination_state')
+                    ->label('Nomina art. 28')
+                    ->badge()
+                    ->formatStateUsing(fn (string $state): string => self::STATES[$state] ?? $state)
+                    ->color(fn (string $state): string => self::STATE_COLORS[$state] ?? 'gray')
+                    ->sortable(),
+            ])
+            ->filters([
+                SelectFilter::make('nomination_state')
+                    ->label('Nomina art. 28')
+                    ->options(self::STATES)
+                    ->query(fn (Builder $query, array $data): Builder => filled($data['value'] ?? null)
+                        ? $query->whereRaw('('.$this->stateSql().') = ?', [$data['value']])
+                        : $query),
+            ])
+            ->headerActions([
+                ExportAction::make()
+                    ->label('Esporta Excel')
+                    ->color('success')
+                    ->exports([
+                        ExcelExport::make()
+                            ->fromTable()
+                            ->withFilename(fn (): string => 'fornitori-nomine-'.Str::slug((string) Filament::getTenant()?->name).'-'.now()->format('Ymd')),
+                    ]),
+            ])
+            ->paginated([10, 25, 50]);
+    }
+}
