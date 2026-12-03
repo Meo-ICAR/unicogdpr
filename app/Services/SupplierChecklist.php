@@ -5,8 +5,10 @@ namespace App\Services;
 use App\Models\ExternalProcessor;
 use App\Models\Suite\SuiteDocumentRequirement;
 use App\Models\Suite\SuiteTask;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Checklist documentale per fornitore: i tipi documento richiesti sono quelli
@@ -113,6 +115,20 @@ class SupplierChecklist
      * @return Collection<int, array{name: string, required: bool, phase: ?string}>
      */
     private function loadRequirements(): Collection
+    {
+        try {
+            return $this->queryRequirements();
+        } catch (QueryException $exception) {
+            Log::warning('Checklist fornitori: database della suite non raggiungibile ('.$exception::class.').');
+
+            return collect();
+        }
+    }
+
+    /**
+     * @return Collection<int, array{name: string, required: bool, phase: ?string}>
+     */
+    private function queryRequirements(): Collection
     {
         $taskId = SuiteTask::query()
             ->where('name', self::TASK_NAME)
