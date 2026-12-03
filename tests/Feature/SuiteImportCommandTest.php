@@ -34,6 +34,9 @@ class SuiteImportCommandTest extends TestCase
     {
         parent::setUp();
 
+        // Il .env punta all'API reale dell'organigramma: i test leggono dal database della suite.
+        config(['suite_import.organigramma_api.url' => null]);
+
         $this->suiteTruncate();
 
         $this->suiteCompanyId = $this->suiteInsert('companies', ['name' => 'Races Finance S.r.l.', 'piva' => '10282211001', 'vat_number' => '05822361007']);
