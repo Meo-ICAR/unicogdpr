@@ -4,6 +4,7 @@ namespace App\Filament\Widgets;
 
 use App\Filament\Widgets\Concerns\IsCollapsible;
 use App\Models\ExternalProcessor;
+use App\Services\SupplierChecklist;
 use Filament\Facades\Filament;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -130,6 +131,26 @@ class SupplierNominationsWidget extends BaseWidget
                     ->label('Data contratto')
                     ->date('d/m/Y')
                     ->sortable(),
+                TextColumn::make('checklist')
+                    ->label('Plico documenti')
+                    ->state(function (ExternalProcessor $record): string {
+                        $summary = app(SupplierChecklist::class)->summary($record);
+
+                        return "{$summary['filed']}/{$summary['total']}";
+                    })
+                    ->badge()
+                    ->color(function (ExternalProcessor $record): string {
+                        $summary = app(SupplierChecklist::class)->summary($record);
+
+                        return $summary['total'] === 0 ? 'gray' : ($summary['filed'] >= $summary['total'] ? 'success' : ($summary['filed'] === 0 ? 'danger' : 'warning'));
+                    })
+                    ->tooltip(fn (ExternalProcessor $record): string => collect(app(SupplierChecklist::class)->for($record))
+                        ->where('required', true)
+                        ->where('present', false)
+                        ->pluck('name')
+                        ->whenEmpty(fn ($names) => $names->push('Plico completo'))
+                        ->prepend('Mancano:')
+                        ->implode("\n")),
                 TextColumn::make('nomination_state')
                     ->label('Nomina art. 28')
                     ->badge()

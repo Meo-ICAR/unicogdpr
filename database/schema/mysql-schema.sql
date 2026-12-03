@@ -2029,3 +2029,4 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (78,'2026_11_02_121
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (79,'2026_11_15_120728_move_shared_tables_into_unicogdpr',28);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (80,'2026_10_27_100000_add_suite_import_columns_and_permission_tables',29);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (81,'2026_12_03_183459_add_resource_to_employee_type_permissions_table',30);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (82,'2026_12_03_190500_add_supplier_privacy_document_types',31);
