@@ -46,6 +46,15 @@
     Nello svolgimento delle Sue mansioni quotidiane, Lei è autorizzato/a ad accedere ed elaborare esclusivamente i dati personali (comuni, di contatto, operativi o particolari ove espressamente previsto) strettamente necessari all'esecuzione degli incarichi assegnati, tramite gli applicativi aziendali, il CRM, il centralino telefonico/dialer e i gestionali in uso.
 </p>
 
+@if(!empty($roleProfiles))
+<p>In ragione del ruolo ricoperto, la presente designazione è personalizzata come segue:</p>
+<ul>
+    @foreach($roleProfiles as $profile)
+    <li><strong>{{ $profile['titolo'] }}</strong> &mdash; ambito: {{ $profile['ambito'] }} <em>Istruzione specifica:</em> {{ $profile['istruzioni'] }}</li>
+    @endforeach
+</ul>
+@endif
+
 <h2>2. Istruzioni e Misure di Sicurezza Obbligatorie</h2>
 <p>Nello svolgimento di ogni operazione di trattamento, la S.V. è tenuta a osservare scrupolosamente le seguenti disposizioni:</p>
 <ol>

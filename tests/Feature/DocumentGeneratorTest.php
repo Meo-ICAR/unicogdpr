@@ -7,6 +7,7 @@ use App\Models\DataBreach;
 use App\Models\Employee;
 use App\Models\ExternalProcessor;
 use App\Services\DocumentGeneratorService;
+use App\Support\NominaRoleProfiles;
 use Tests\TestCase;
 
 class DocumentGeneratorTest extends TestCase
@@ -92,5 +93,48 @@ class DocumentGeneratorTest extends TestCase
 
         $this->assertNotEmpty($output);
         $this->assertStringStartsWith('%PDF-', $output);
+    }
+
+    public function test_role_profiles_map_known_roles_and_ignore_unknown_ones(): void
+    {
+        $profiles = NominaRoleProfiles::for(['Istruttore', 'ruolo inesistente', 'IT']);
+
+        $this->assertCount(2, $profiles);
+        $this->assertSame('Istruttore pratiche', $profiles[0]['titolo']);
+        $this->assertSame([], NominaRoleProfiles::for(null));
+    }
+
+    public function test_nomina_incaricato_includes_role_specific_scope(): void
+    {
+        $employee = new Employee(['first_name' => 'Anna', 'last_name' => 'Verdi', 'employee_roles' => ['back office quinto e tfs']]);
+        $employee->setRelation('company', new Company(['name' => 'Acme S.r.l.']));
+
+        $view = view('documents.nomina-incaricato', [
+            'company' => $employee->company,
+            'employee' => $employee,
+            'date' => now(),
+            'customInstructions' => null,
+            'jobTitle' => 'Operatore',
+            'department' => 'Operativo',
+            'roleProfiles' => NominaRoleProfiles::for($employee->employee_roles),
+        ])->render();
+
+        $this->assertStringContainsString('Back office cessione del quinto e TFS', $view);
+    }
+
+    public function test_can_generate_nomina_responsabile_esterno_and_amministratore_sistema_pdf(): void
+    {
+        $service = app(DocumentGeneratorService::class);
+        $company = new Company(['name' => 'Acme S.r.l.']);
+        $processor = new ExternalProcessor(['name' => 'Studio Bianchi', 'processing_description' => 'Consulenza contabile']);
+        $processor->setRelation('company', $company);
+        $employee = new Employee(['first_name' => 'Luca', 'last_name' => 'Neri']);
+        $employee->setRelation('company', $company);
+
+        $responsabile = $service->generateNominaResponsabileEsterno($processor, ['roles' => ['legale']])->output();
+        $ads = $service->generateNominaAmministratoreSistema($employee, ['processor' => $processor])->output();
+
+        $this->assertStringStartsWith('%PDF-', $responsabile);
+        $this->assertStringStartsWith('%PDF-', $ads);
     }
 }

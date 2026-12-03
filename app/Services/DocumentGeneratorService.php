@@ -8,10 +8,12 @@ use App\Models\DataBreach;
 use App\Models\Dpia;
 use App\Models\Employee;
 use App\Models\ExternalProcessor;
+use App\Support\NominaRoleProfiles;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Barryvdh\DomPDF\PDF as DomPdfWrapper;
 use Carbon\Carbon;
 use Filament\Facades\Filament;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 
 class DocumentGeneratorService
@@ -55,11 +57,61 @@ class DocumentGeneratorService
             'employee' => $employee,
             'date' => $date,
             'customInstructions' => $customInstructions,
-            'jobTitle' => $employee->job_title ?? ($employee->employeeType?->name ?? 'Operatore / Collaboratore'),
+            'jobTitle' => $employee->job_title
+                ?? (collect($employee->employee_roles)->filter()->map(fn (string $role): string => Str::ucfirst($role))->implode(', ')
+                    ?: ($employee->employeeType?->name ?? 'Operatore / Collaboratore')),
             'department' => $employee->department ?? 'Operativo',
+            'roleProfiles' => NominaRoleProfiles::for($employee->employee_roles),
         ];
 
         return Pdf::loadView('documents.nomina-incaricato', $data)
+            ->setPaper('a4', 'portrait')
+            ->setOption(['isHtml5ParserEnabled' => true, 'isRemoteEnabled' => true]);
+    }
+
+    /**
+     * Genera la Nomina a Responsabile del Trattamento (Art. 28 GDPR) di un
+     * professionista o fornitore esterno di cui la società è Titolare.
+     *
+     * @param  array{date?: string, services_description?: string, roles?: list<string>, legal_representative?: string}  $options
+     */
+    public function generateNominaResponsabileEsterno(ExternalProcessor $processor, array $options = []): DomPdfWrapper
+    {
+        $company = $this->getCompany($processor->company);
+
+        $data = [
+            'company' => $company,
+            'processor' => $processor,
+            'date' => isset($options['date']) ? Carbon::parse($options['date']) : now(),
+            'servicesDescription' => $options['services_description'] ?? $processor->processing_description,
+            'roleProfiles' => NominaRoleProfiles::for($options['roles'] ?? []),
+            'legalRepresentative' => $options['legal_representative'] ?? null,
+        ];
+
+        return Pdf::loadView('documents.nomina-responsabile-esterno', $data)
+            ->setPaper('a4', 'portrait')
+            ->setOption(['isHtml5ParserEnabled' => true, 'isRemoteEnabled' => true]);
+    }
+
+    /**
+     * Genera la Nomina ad Amministratore di Sistema (Provvedimento Garante
+     * 27/11/2008) per un addetto IT, anche esterno.
+     *
+     * @param  array{date?: string, legal_representative?: string, processor?: ExternalProcessor}  $options
+     */
+    public function generateNominaAmministratoreSistema(Employee $employee, array $options = []): DomPdfWrapper
+    {
+        $company = $this->getCompany($employee->company);
+
+        $data = [
+            'company' => $company,
+            'employee' => $employee,
+            'processor' => $options['processor'] ?? null,
+            'date' => isset($options['date']) ? Carbon::parse($options['date']) : now(),
+            'legalRepresentative' => $options['legal_representative'] ?? null,
+        ];
+
+        return Pdf::loadView('documents.nomina-amministratore-sistema', $data)
             ->setPaper('a4', 'portrait')
             ->setOption(['isHtml5ParserEnabled' => true, 'isRemoteEnabled' => true]);
     }
