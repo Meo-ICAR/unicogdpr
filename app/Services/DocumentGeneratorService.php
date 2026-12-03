@@ -94,6 +94,114 @@ class DocumentGeneratorService
     }
 
     /**
+     * Dati comuni dei documenti per il fornitore (responsabile esterno).
+     *
+     * @param  array<string, mixed>  $options
+     * @return array<string, mixed>
+     */
+    private function supplierData(ExternalProcessor $processor, array $options): array
+    {
+        return [
+            'company' => $this->getCompany($processor->company),
+            'processor' => $processor,
+            'date' => isset($options['date']) ? Carbon::parse($options['date']) : now(),
+            'legalRepresentative' => $options['legal_representative'] ?? null,
+        ];
+    }
+
+    /**
+     * Questionario di due diligence privacy da far compilare al fornitore (art. 28 par. 1).
+     *
+     * @param  array<string, mixed>  $options
+     */
+    public function generateQuestionarioDueDiligence(ExternalProcessor $processor, array $options = []): DomPdfWrapper
+    {
+        $sections = [
+            'Organizzazione e governance' => [
+                'Ragione sociale, sede legale e sedi di erogazione del servizio',
+                'Nominativo e contatto del DPO o del referente privacy',
+                'Il servizio ricade in una funzione essenziale o importante del Titolare? Descrivere la continuità garantita',
+            ],
+            'Misure di sicurezza' => [
+                'Certificazioni possedute (ISO/IEC 27001, SOC 2, altre) e data di scadenza',
+                'Cifratura dei dati in transito e a riposo',
+                'Controllo degli accessi, autenticazione a più fattori e registrazione degli accessi',
+                'Backup, disaster recovery e frequenza dei test di ripristino',
+                'Ultimo penetration test o vulnerability assessment e data',
+                'Formazione privacy e vincolo di riservatezza del personale',
+            ],
+            'Sub-responsabili e trasferimenti' => [
+                'Elenco dei sub-responsabili con servizio e sede dei dati',
+                'Dati trattati o accessibili da Paesi fuori dal SEE? Indicare Paese e garanzia (decisione di adeguatezza, DPF, SCC)',
+                'Procedura di preavviso per nuovi sub-responsabili',
+            ],
+            'Violazioni e diritti degli interessati' => [
+                'Procedura e contatto per la notifica di violazioni entro 24 ore',
+                'Violazioni dei dati occorse negli ultimi 24 mesi che abbiano riguardato clienti',
+                'Procedura per assistere il Titolare nelle richieste degli interessati',
+            ],
+            'Fine del rapporto' => [
+                'Tempi e modalità di restituzione o cancellazione dei dati, backup compresi',
+                'Formato di esportazione dei dati e assistenza alla migrazione',
+                'Polizza assicurativa cyber e massimale',
+            ],
+        ];
+
+        return $this->renderSupplierPdf('documents.questionario-due-diligence-fornitore', $this->supplierData($processor, $options) + ['sections' => $sections]);
+    }
+
+    /**
+     * Lettera di autorizzazione ai sub-responsabili (art. 28 par. 2).
+     *
+     * @param  array{date?: string, legal_representative?: string, general?: bool}  $options
+     */
+    public function generateAutorizzazioneSubResponsabili(ExternalProcessor $processor, array $options = []): DomPdfWrapper
+    {
+        $general = $options['general'] ?? (bool) $processor->general_authorization_granted;
+
+        return $this->renderSupplierPdf('documents.autorizzazione-subresponsabili', $this->supplierData($processor, $options) + ['general' => $general]);
+    }
+
+    /**
+     * Istruzioni documentate al responsabile, allegato della nomina (art. 28 par. 3 lett. a).
+     *
+     * @param  array{date?: string, legal_representative?: string, subjects?: string, data_categories?: string}  $options
+     */
+    public function generateIstruzioniResponsabile(ExternalProcessor $processor, array $options = []): DomPdfWrapper
+    {
+        return $this->renderSupplierPdf('documents.istruzioni-responsabile', $this->supplierData($processor, $options) + [
+            'subjects' => $options['subjects'] ?? 'Clienti e prospect, collaboratori, dipendenti e fornitori del Titolare',
+            'dataCategories' => $options['data_categories'] ?? 'Dati anagrafici e di contatto, dati contrattuali e finanziari, documenti di identità; nessun dato particolare salvo diversa indicazione',
+        ]);
+    }
+
+    /**
+     * Sommario dei documenti attesi dal fornitore secondo il task Fornitori-Privacy della suite.
+     *
+     * @param  array<string, mixed>  $options
+     */
+    public function generateChecklistFornitore(ExternalProcessor $processor, array $options = []): DomPdfWrapper
+    {
+        $checklist = app(SupplierChecklist::class);
+
+        return $this->renderSupplierPdf('documents.checklist-fornitore', $this->supplierData($processor, $options) + [
+            'rows' => $checklist->for($processor),
+            'summary' => $checklist->summary($processor),
+            'phases' => ['extra_see' => 'Se i dati escono dal SEE', 'esternalizzazione' => 'Servizi essenziali o importanti', 'base' => 'Sempre'],
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function renderSupplierPdf(string $view, array $data): DomPdfWrapper
+    {
+        return Pdf::loadView($view, $data)
+            ->setPaper('a4', 'portrait')
+            ->setOption(['isHtml5ParserEnabled' => true, 'isRemoteEnabled' => true]);
+    }
+
+    /**
      * Genera la Nomina ad Amministratore di Sistema (Provvedimento Garante
      * 27/11/2008) per un addetto IT, anche esterno.
      *

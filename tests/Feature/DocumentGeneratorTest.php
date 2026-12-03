@@ -137,4 +137,20 @@ class DocumentGeneratorTest extends TestCase
         $this->assertStringStartsWith('%PDF-', $responsabile);
         $this->assertStringStartsWith('%PDF-', $ads);
     }
+
+    public function test_can_generate_supplier_due_diligence_documents_pdf(): void
+    {
+        $service = app(DocumentGeneratorService::class);
+        $processor = new ExternalProcessor(['name' => 'Software Srl', 'processing_description' => 'Gestionale cloud']);
+        $processor->setRelation('company', new Company(['name' => 'Acme S.r.l.']));
+
+        foreach ([
+            $service->generateQuestionarioDueDiligence($processor),
+            $service->generateAutorizzazioneSubResponsabili($processor, ['general' => true]),
+            $service->generateIstruzioniResponsabile($processor),
+            $service->generateChecklistFornitore($processor),
+        ] as $pdf) {
+            $this->assertStringStartsWith('%PDF-', $pdf->output());
+        }
+    }
 }

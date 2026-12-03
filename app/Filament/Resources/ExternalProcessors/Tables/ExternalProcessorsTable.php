@@ -5,6 +5,7 @@ namespace App\Filament\Resources\ExternalProcessors\Tables;
 use App\Models\ExternalProcessor;
 use App\Services\DocumentGeneratorService;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -111,6 +112,25 @@ class ExternalProcessorsTable
                             ['Content-Type' => 'application/pdf']
                         );
                     }),
+                ActionGroup::make(collect([
+                    'questionario' => ['Questionario due diligence', 'generateQuestionarioDueDiligence', 'Questionario_DueDiligence_'],
+                    'autorizzazione_sub' => ['Autorizzazione sub-responsabili', 'generateAutorizzazioneSubResponsabili', 'Autorizzazione_SubResponsabili_'],
+                    'istruzioni' => ['Istruzioni al responsabile', 'generateIstruzioniResponsabile', 'Istruzioni_Responsabile_'],
+                    'checklist' => ['Checklist documenti', 'generateChecklistFornitore', 'Checklist_Fornitore_'],
+                ])->map(fn (array $definition, string $key): Action => Action::make("generate_{$key}")
+                    ->label($definition[0])
+                    ->icon('heroicon-o-document-text')
+                    ->action(function (ExternalProcessor $record, DocumentGeneratorService $service) use ($definition) {
+                        $pdf = $service->{$definition[1]}($record);
+
+                        return response()->streamDownload(
+                            fn () => print ($pdf->output()),
+                            $definition[2].Str::slug($record->name).'.pdf',
+                            ['Content-Type' => 'application/pdf']
+                        );
+                    }))->values()->all())
+                    ->label('Documenti fornitore')
+                    ->icon('heroicon-o-folder-arrow-down'),
                 EditAction::make(),
             ])
             ->toolbarActions([
