@@ -50,9 +50,28 @@ class SupplierChecklist
             ->all();
 
         return $this->requirements()
+            ->map(fn (array $requirement): array => $this->withApplicability($requirement, $processor))
             ->map(fn (array $requirement): array => $requirement + ['present' => $this->isPresent($requirement['name'], $filedNames, $processor)])
             ->values()
             ->all();
+    }
+
+    /**
+     * I documenti delle fasi condizionali diventano obbligatori solo per i fornitori che trasferiscono dati
+     * fuori dal SEE (`extra_see`) o erogano un servizio essenziale o importante (`esternalizzazione`).
+     *
+     * @param  array{name: string, required: bool, phase: ?string}  $requirement
+     * @return array{name: string, required: bool, phase: ?string}
+     */
+    private function withApplicability(array $requirement, ExternalProcessor $processor): array
+    {
+        $applies = match ($requirement['phase']) {
+            'extra_see' => (bool) $processor->transfers_outside_eea,
+            'esternalizzazione' => (bool) $processor->is_critical_service,
+            default => false,
+        };
+
+        return $applies ? ['required' => true] + $requirement : $requirement;
     }
 
     /**

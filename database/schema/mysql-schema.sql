@@ -1093,6 +1093,8 @@ CREATE TABLE `external_processors` (
   `notes` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `general_authorization_granted` tinyint(1) NOT NULL DEFAULT '1' COMMENT 'Abbiamo concesso l''autorizzazione generale all''uso di sub-responsabili nel DPA?',
   `sub_processors_list_url` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Link alla pagina web dove il fornitore pubblica i suoi sub-fornitori (es. la pagina AWS Sub-processors)',
+  `transfers_outside_eea` tinyint(1) NOT NULL DEFAULT '0',
+  `is_critical_service` tinyint(1) NOT NULL DEFAULT '0',
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   `deleted_at` timestamp NULL DEFAULT NULL,
@@ -2030,3 +2032,4 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (79,'2026_11_15_120
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (80,'2026_10_27_100000_add_suite_import_columns_and_permission_tables',29);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (81,'2026_12_03_183459_add_resource_to_employee_type_permissions_table',30);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (82,'2026_12_03_190500_add_supplier_privacy_document_types',31);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (83,'2026_12_03_191014_add_transfer_and_critical_flags_to_external_processors_table',32);

@@ -114,6 +114,14 @@ class ExternalProcessorForm
                             ->helperText('Indica se nel DPA abbiamo autorizzato questo fornitore ad assumere a sua volta dei sub-fornitori.')
                             ->default(true),
 
+                        Toggle::make('transfers_outside_eea')
+                            ->label('Trasferisce dati fuori dal SEE')
+                            ->helperText('Richiede SCC o adesione al DPF e valutazione del trasferimento nel plico documenti.'),
+
+                        Toggle::make('is_critical_service')
+                            ->label('Servizio essenziale o importante')
+                            ->helperText('Esternalizzazione critica: richiede polizza cyber e piano di continuità e uscita.'),
+
                         TextInput::make('sub_processors_list_url')
                             ->label('Link alla lista dei loro Sub-fornitori')
                             ->helperText('Inserisci l\'URL in cui il fornitore elenca i terzi di cui si avvale (es. pagina privacy/trust center).')

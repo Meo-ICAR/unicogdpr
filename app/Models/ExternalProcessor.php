@@ -37,6 +37,8 @@ class ExternalProcessor extends Model implements HasMedia
         'notes',
         'general_authorization_granted',
         'sub_processors_list_url',
+        'transfers_outside_eea',
+        'is_critical_service',
         'source_system',
         'source_id',
     ];
@@ -48,6 +50,8 @@ class ExternalProcessor extends Model implements HasMedia
         'is_active' => 'boolean',
         'has_dpa_signed' => 'boolean',
         'general_authorization_granted' => 'boolean',
+        'transfers_outside_eea' => 'boolean',
+        'is_critical_service' => 'boolean',
     ];
 
     public function getActivitylogOptions(): LogOptions
