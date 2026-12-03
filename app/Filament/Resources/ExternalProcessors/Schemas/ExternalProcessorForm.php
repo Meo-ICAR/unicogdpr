@@ -122,6 +122,10 @@ class ExternalProcessorForm
                             ->label('Servizio essenziale o importante')
                             ->helperText('Esternalizzazione critica: richiede polizza cyber e piano di continuità e uscita.'),
 
+                        Toggle::make('is_training_provider')
+                            ->label('Fornitore di formazione e-learning')
+                            ->helperText('Richiede certificazione di qualità dell\'ente e conformità della piattaforma alla Circolare OAM 71/26.'),
+
                         TextInput::make('sub_processors_list_url')
                             ->label('Link alla lista dei loro Sub-fornitori')
                             ->helperText('Inserisci l\'URL in cui il fornitore elenca i terzi di cui si avvale (es. pagina privacy/trust center).')

@@ -85,4 +85,23 @@ class SupplierChecklistTest extends TestCase
 
         $this->assertSame(['filed' => 1, 'total' => 2], app(SupplierChecklist::class)->summary($supplier));
     }
+
+    public function test_training_phase_becomes_required_only_for_training_providers(): void
+    {
+        $suite = DB::connection('unicosuite');
+        $typeId = $suite->table('document_types')->insertGetId(['name' => 'Tipo formazione test', 'slug' => 'tipo-formazione-test']);
+        $suite->table('document_requirements')->insert(['task_id' => $this->taskId, 'document_type_id' => $typeId, 'is_required' => 0, 'sort_order' => 99, 'phase' => 'formazione']);
+
+        try {
+            $company = Company::factory()->create();
+            $generic = ExternalProcessor::create(['company_id' => $company->id, 'name' => 'Generico', 'is_active' => true]);
+            $training = ExternalProcessor::create(['company_id' => $company->id, 'name' => 'Formazione', 'is_active' => true, 'is_training_provider' => true]);
+
+            $this->assertSame(2, app(SupplierChecklist::class)->summary($generic)['total']);
+            $this->assertSame(3, (new SupplierChecklist)->summary($training)['total']);
+        } finally {
+            $suite->table('document_requirements')->where('document_type_id', $typeId)->delete();
+            $suite->table('document_types')->where('id', $typeId)->delete();
+        }
+    }
 }

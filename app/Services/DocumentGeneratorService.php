@@ -187,7 +187,7 @@ class DocumentGeneratorService
         return $this->renderSupplierPdf('documents.checklist-fornitore', $this->supplierData($processor, $options) + [
             'rows' => $checklist->for($processor),
             'summary' => $checklist->summary($processor),
-            'phases' => ['extra_see' => 'Se i dati escono dal SEE', 'esternalizzazione' => 'Servizi essenziali o importanti', 'base' => 'Sempre'],
+            'phases' => ['extra_see' => 'Se i dati escono dal SEE', 'esternalizzazione' => 'Servizi essenziali o importanti', 'formazione' => 'Formazione e-learning (OAM)', 'base' => 'Sempre'],
         ]);
     }
 

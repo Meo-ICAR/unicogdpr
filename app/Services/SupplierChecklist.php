@@ -68,6 +68,7 @@ class SupplierChecklist
         $applies = match ($requirement['phase']) {
             'extra_see' => (bool) $processor->transfers_outside_eea,
             'esternalizzazione' => (bool) $processor->is_critical_service,
+            'formazione' => (bool) $processor->is_training_provider,
             default => false,
         };
 
