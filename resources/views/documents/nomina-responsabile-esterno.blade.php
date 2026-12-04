@@ -63,6 +63,7 @@
     <tr>
         <td>
             <strong>Per il Titolare:</strong>
+            @include('documents._firma-titolare')
             <div class="signature-line">{{ $company->name }}@if($legalRepresentative) &mdash; {{ $legalRepresentative }}@endif</div>
         </td>
         <td>

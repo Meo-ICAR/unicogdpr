@@ -55,4 +55,8 @@ return [
         'url' => env('BPM_API_URL', 'https://unicobpm.hassisto.com'), // Il secondo parametro è un fallback
     ],
 
+    // Nomine privacy esposte a unicooam: chiave dedicata.
+    'nomine' => [
+        'api_key' => env('NOMINE_API_KEY'),
+    ],
 ];

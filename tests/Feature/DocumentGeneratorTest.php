@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Company;
 use App\Models\DataBreach;
+use App\Models\Document;
 use App\Models\Employee;
 use App\Models\ExternalProcessor;
 use App\Services\DocumentGeneratorService;
@@ -152,5 +153,33 @@ class DocumentGeneratorTest extends TestCase
         ] as $pdf) {
             $this->assertStringStartsWith('%PDF-', $pdf->output());
         }
+    }
+
+    public function test_nomina_include_firma_e_timbro_del_titolare_quando_caricata(): void
+    {
+        $company = Company::factory()->create(['name' => 'Acme S.r.l.']);
+        $document = Document::create([
+            'company_id' => $company->id,
+            'documentable_type' => 'company',
+            'documentable_id' => $company->id,
+            'docnumber' => Company::SIGNATURE_DOCNUMBER,
+            'name' => 'Firma e timbro del titolare',
+            'status' => 'approved',
+        ]);
+        $path = tempnam(sys_get_temp_dir(), 'firma').'.png';
+        file_put_contents($path, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='));
+        $document->addMedia($path)->toMediaCollection('documents');
+
+        $this->assertStringStartsWith('data:image/png;base64,', (string) $company->fresh()->signatureStampDataUri());
+
+        $employee = new Employee(['first_name' => 'Mario', 'last_name' => 'Rossi']);
+        $employee->setRelation('company', $company->fresh());
+
+        $this->assertStringStartsWith('%PDF-', app(DocumentGeneratorService::class)->generateNominaIncaricato($employee)->output());
+    }
+
+    public function test_senza_firma_caricata_nessuna_immagine(): void
+    {
+        $this->assertNull((new Company(['name' => 'Acme S.r.l.']))->signatureStampDataUri());
     }
 }

@@ -56,6 +56,41 @@ class EditCompany extends EditRecord
                         ->success()
                         ->send();
                 }),
+            Action::make('upload_signature')
+                ->label('Carica firma e timbro')
+                ->icon('heroicon-o-pencil-square')
+                ->color('gray')
+                ->schema([
+                    FileUpload::make('signature')
+                        ->label('Firma e timbro del titolare (PNG o JPG)')
+                        ->disk('local')
+                        ->image()
+                        ->acceptedFileTypes(['image/png', 'image/jpeg'])
+                        ->maxSize(2048)
+                        ->required(),
+                ])
+                ->action(function (array $data): void {
+                    /** @var Company $company */
+                    $company = $this->getRecord();
+
+                    $document = $company->signatureDocument() ?? Document::create([
+                        'company_id' => $company->id,
+                        'documentable_type' => 'company',
+                        'documentable_id' => $company->id,
+                        'docnumber' => Company::SIGNATURE_DOCNUMBER,
+                        'name' => 'Firma e timbro del titolare',
+                        'status' => 'approved',
+                    ]);
+
+                    $document->clearMediaCollection('documents');
+                    $document->addMedia(Storage::disk('local')->path($data['signature']))
+                        ->toMediaCollection('documents');
+
+                    Notification::make()
+                        ->title('Firma e timbro caricati')
+                        ->success()
+                        ->send();
+                }),
             Action::make('sync_drive')
                 ->label('Sincronizza su Drive')
                 ->icon('heroicon-o-arrow-path')

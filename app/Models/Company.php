@@ -18,6 +18,33 @@ class Company extends Model implements HasAvatar
 {
     use HasFactory, HasUuids, UsesDefaultConnection;
 
+    /** docnumber del Document con firma e timbro del titolare. */
+    public const SIGNATURE_DOCNUMBER = 'FIRMA_TIMBRO';
+
+    /**
+     * Document (con media allegato) che rappresenta la firma e il timbro del
+     * titolare apposti sotto le nomine, riconosciuto per docnumber come il logo.
+     */
+    public function signatureDocument(): ?Document
+    {
+        return $this->documents()->where('docnumber', self::SIGNATURE_DOCNUMBER)->latest()->first();
+    }
+
+    /**
+     * Firma e timbro del titolare come data URI (Dompdf non legge il disco privato).
+     */
+    public function signatureStampDataUri(): ?string
+    {
+        $media = $this->signatureDocument()?->getFirstMedia('documents');
+        $path = $media?->getPath();
+
+        if (! $path || ! is_file($path)) {
+            return null;
+        }
+
+        return 'data:'.$media->mime_type.';base64,'.base64_encode((string) file_get_contents($path));
+    }
+
     /**
      * docnumber convenzionale usato per riconoscere, tra i documents di una
      * company, quello che rappresenta il logo aziendale mostrato nello

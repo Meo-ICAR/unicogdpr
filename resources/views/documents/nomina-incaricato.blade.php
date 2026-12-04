@@ -80,6 +80,7 @@
     <tr>
         <td>
             <strong>Per il Titolare / La Società:</strong>
+            @include('documents._firma-titolare')
             <div class="signature-line">
                 (Firma e Timbro del Legale Rappresentante)
             </div>
