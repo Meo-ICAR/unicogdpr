@@ -91,7 +91,7 @@ class EmployeeNominationsWidgetTest extends TestCase
 
         Livewire::test(EmployeeNominationsWidget::class)
             ->assertSeeHtml('relation=1')
-            ->assertSeeHtml('tipo_documento=20');
+            ->assertSeeHtml('gdpr=1');
     }
 
     public function test_documents_relation_manager_preselects_type_from_link_parameter(): void
@@ -113,12 +113,20 @@ class EmployeeNominationsWidgetTest extends TestCase
         ]);
         $nomination = Document::where('document_type_id', 20)->first();
 
-        Livewire::withQueryParams(['tipo_documento' => 20])
+        $generic = Document::create([
+            'company_id' => $company->id,
+            'documentable_type' => 'employee',
+            'documentable_id' => $employee->id,
+            'document_type_id' => DocumentType::query()->forceCreate(['id' => 99, 'name' => 'Documento qualsiasi'])->id,
+            'name' => 'Non GDPR',
+            'status' => 'draft',
+        ]);
+
+        Livewire::withQueryParams(['gdpr' => 1])
             ->test(DocumentsRelationManager::class, ['ownerRecord' => $employee, 'pageClass' => EditEmployee::class])
-            ->assertSet('tipoDocumento', 20)
-            ->assertSet('tableFilters.document_type_id.value', '20')
-            ->assertCanSeeTableRecords([$nomination])
-            ->assertCanNotSeeTableRecords([$other])
+            ->assertSet('soloGdpr', true)
+            ->assertCanSeeTableRecords([$nomination, $other])
+            ->assertCanNotSeeTableRecords([$generic])
             ->assertTableColumnStateSet('documentType.name', 'Nomina Incaricato', $nomination);
     }
 

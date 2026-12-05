@@ -121,7 +121,7 @@ class EmployeeNominationsWidget extends BaseWidget
                     ->url(fn (Employee $record): string => EmployeeResource::getUrl('edit', [
                         'record' => $record,
                         'relation' => array_search(DocumentsRelationManager::class, EmployeeResource::getRelations(), true),
-                        'tipo_documento' => self::NOMINATION_DOCUMENT_TYPE_ID,
+                        'gdpr' => 1,
                     ]))
                     ->weight('bold')
                     ->searchable(['first_name', 'last_name'])

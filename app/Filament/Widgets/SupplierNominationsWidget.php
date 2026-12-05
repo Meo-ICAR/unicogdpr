@@ -127,7 +127,7 @@ class SupplierNominationsWidget extends BaseWidget
                     ->url(fn (ExternalProcessor $record): string => ExternalProcessorResource::getUrl('edit', [
                         'record' => $record,
                         'relation' => array_search(DocumentsRelationManager::class, ExternalProcessorResource::getRelations(), true),
-                        'tipo_documento' => self::NOMINATION_DOCUMENT_TYPE_ID,
+                        'gdpr' => 1,
                     ]))
                     ->weight('bold')
                     ->searchable()

@@ -18,6 +18,7 @@ use App\Filament\Resources\SoftwareApplications\SoftwareApplicationResource;
 use App\Filament\Resources\TrainingCourses\TrainingCourseResource;
 use App\Filament\Resources\TrainingRecords\TrainingRecordResource;
 use App\Filament\Resources\Websites\WebsiteResource;
+use App\Filament\Traits\IgnoresNullSchemaComponentKey;
 use App\Models\Audit;
 use App\Models\Company;
 use App\Models\Document;
@@ -58,6 +59,8 @@ use pxlrbt\FilamentExcel\Actions\ExportAction; // <-- Importa il trait
 
 class DocumentsRelationManager extends RelationManager
 {
+    use IgnoresNullSchemaComponentKey;
+
     // use HasRelationPlanAccess;  // <-- Basta questo! Controlla automaticamente checkPiano('websites')
 
     protected static string $relationship = 'documents';
@@ -184,6 +187,41 @@ class DocumentsRelationManager extends RelationManager
     #[Url(as: 'tipo_documento')]
     public ?int $tipoDocumento = null;
 
+    /**
+     * Mostra solo i documenti GDPR (nomine, istruzioni, questionario, sub-responsabili, ecc.), dal parametro ?gdpr=1.
+     */
+    #[Url(as: 'gdpr')]
+    public bool $soloGdpr = false;
+
+    /**
+     * @var list<string>
+     */
+    private const GDPR_DOCUMENT_TYPE_NAMES = [
+        'Contratto fornitore',
+        'Contratto di Appalto/Servizi',
+        'Questionario di due diligence privacy fornitore',
+        'Certificazione di sicurezza fornitore (ISO 27001 / SOC 2)',
+        'Elenco sub-responsabili e autorizzazione',
+        'Referente privacy e contatto data breach del fornitore',
+        'Trasferimenti extra SEE (SCC / DPF e TIA)',
+        'Polizza cyber del fornitore',
+        'Continuità operativa e uscita dal servizio',
+        'Istruzioni documentate al responsabile',
+    ];
+
+    /**
+     * @return list<int>
+     */
+    private static function gdprDocumentTypeIds(): array
+    {
+        return DocumentType::query()
+            ->where(fn ($query) => $query
+                ->where('name', 'like', 'Nomina%')
+                ->orWhereIn('name', self::GDPR_DOCUMENT_TYPE_NAMES))
+            ->pluck('id')
+            ->all();
+    }
+
     public function table(Table $table): Table
     {
         return $table
@@ -281,6 +319,10 @@ class DocumentsRelationManager extends RelationManager
 
             ])
             ->filters([
+                Filter::make('gdpr')
+                    ->label('Solo documenti GDPR')
+                    ->default(fn (): bool => $this->soloGdpr)
+                    ->query(fn ($query) => $query->whereIn('document_type_id', self::gdprDocumentTypeIds())),
                 SelectFilter::make('document_type_id')
                     ->label('Tipo documento')
                     ->default(fn (): ?int => $this->tipoDocumento)
