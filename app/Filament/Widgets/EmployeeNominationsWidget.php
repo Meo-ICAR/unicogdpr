@@ -2,6 +2,8 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Resources\Employees\EmployeeResource;
+use App\Filament\Resources\RelationManagers\DocumentsRelationManager;
 use App\Filament\Widgets\Concerns\IsCollapsible;
 use App\Models\Employee;
 use Filament\Facades\Filament;
@@ -33,7 +35,7 @@ class EmployeeNominationsWidget extends BaseWidget
 
     protected int|string|array $columnSpan = 'full';
 
-    protected static ?string $heading = '👥 Nomine dipendenti da inviare e in attesa firma';
+    protected static ?string $heading = '👥 Nomine dipendenti: da inviare e da firmare';
 
     private const NOMINATION_DOCUMENT_TYPE_ID = 20;
 
@@ -41,7 +43,7 @@ class EmployeeNominationsWidget extends BaseWidget
      * @var array<string, string>
      */
     private const STATES = [
-        'pending' => 'In attesa firma',
+        'pending' => 'Da firmare',
         'to_send' => 'Da inviare',
         'filed' => 'Agli atti',
         'missing' => 'Da predisporre',
@@ -57,18 +59,23 @@ class EmployeeNominationsWidget extends BaseWidget
         'missing' => 'danger',
     ];
 
-    public function getWidgetBadge(): ?string
+    /**
+     * @return list<array{label: ?string, count: int|string, color: string}>
+     */
+    public function getWidgetBadges(): array
     {
-        $count = $this->baseQuery()
-            ->whereRaw('('.$this->stateSql().') IN (?, ?)', ['pending', 'to_send'])
-            ->count();
+        $counts = $this->baseQuery()
+            ->reorder()
+            ->selectRaw('('.$this->stateSql().') as nomination_state, COUNT(*) as total')
+            ->groupBy('nomination_state')
+            ->pluck('total', 'nomination_state');
 
-        return $count > 0 ? (string) $count : null;
-    }
-
-    public function getWidgetBadgeColor(): string
-    {
-        return 'warning';
+        return [
+            ['label' => 'Ok', 'count' => (int) ($counts['filed'] ?? 0), 'color' => 'success'],
+            ['label' => 'Da inviare', 'count' => (int) ($counts['to_send'] ?? 0), 'color' => 'info'],
+            ['label' => 'Da firmare', 'count' => (int) ($counts['pending'] ?? 0), 'color' => 'warning'],
+            ['label' => 'Da predisporre', 'count' => (int) ($counts['missing'] ?? 0), 'color' => 'danger'],
+        ];
     }
 
     private static function nominationExists(string $statusCondition): string
@@ -111,6 +118,11 @@ class EmployeeNominationsWidget extends BaseWidget
                 TextColumn::make('last_name')
                     ->label('Dipendente')
                     ->state(fn (Employee $record): string => $record->full_name)
+                    ->url(fn (Employee $record): string => EmployeeResource::getUrl('edit', [
+                        'record' => $record,
+                        'relation' => array_search(DocumentsRelationManager::class, EmployeeResource::getRelations(), true),
+                        'tipo_documento' => self::NOMINATION_DOCUMENT_TYPE_ID,
+                    ]))
                     ->weight('bold')
                     ->searchable(['first_name', 'last_name'])
                     ->sortable(),

@@ -59,4 +59,10 @@ return [
     'nomine' => [
         'api_key' => env('NOMINE_API_KEY'),
     ],
+
+    // Stato dell'invio delle nomine, letto da unicooam (GET /api/nomine/stato) con la sua chiave dedicata.
+    'nomine_stato' => [
+        'url' => env('NOMINE_STATO_URL', env('ORGANIGRAMMA_API_URL') ? preg_replace('#(https?://[^/]+).*#', '$1', (string) env('ORGANIGRAMMA_API_URL')) : null),
+        'key' => env('NOMINE_STATO_KEY'),
+    ],
 ];

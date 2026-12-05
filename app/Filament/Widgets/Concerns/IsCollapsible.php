@@ -20,9 +20,13 @@ trait IsCollapsible
     // Ogni classe che usa questo trait deve dichiarare esplicitamente:
     // protected string $view = 'filament.widgets.collapsible-table-widget';
 
+    /**
+     * Stringa vuota e non null: con null Filament ripiega sul nome della
+     * classe ("Supplier Nominations") e duplicherebbe l'intestazione della Section.
+     */
     protected function getTableHeading(): string|Htmlable|null
     {
-        return null;
+        return '';
     }
 
     public function getWidgetHeading(): ?string
@@ -38,6 +42,19 @@ trait IsCollapsible
     public function getWidgetBadge(): ?string
     {
         return null;
+    }
+
+    /**
+     * Badge di riepilogo nell'intestazione: etichetta, conteggio e colore.
+     * Di default il solo badge singolo (se presente).
+     *
+     * @return list<array{label: ?string, count: int|string, color: string}>
+     */
+    public function getWidgetBadges(): array
+    {
+        $badge = $this->getWidgetBadge();
+
+        return $badge === null ? [] : [['label' => null, 'count' => $badge, 'color' => $this->getWidgetBadgeColor()]];
     }
 
     public function getWidgetBadgeColor(): string

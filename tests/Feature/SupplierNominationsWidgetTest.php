@@ -57,7 +57,7 @@ class SupplierNominationsWidgetTest extends TestCase
         Livewire::test(SupplierNominationsWidget::class)
             ->assertCanSeeTableRecords([$pending, $filed, $inContract, $missing])
             ->assertCanNotSeeTableRecords([$foreign])
-            ->assertSee('In attesa firma')
+            ->assertSee('Da firmare')
             ->assertSee('Agli atti')
             ->assertSee('Nel contratto')
             ->assertSee('Da predisporre')

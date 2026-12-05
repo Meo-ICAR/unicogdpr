@@ -2,9 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Resources\Employees\Pages\EditEmployee;
+use App\Filament\Resources\RelationManagers\DocumentsRelationManager;
 use App\Filament\Widgets\EmployeeNominationsWidget;
 use App\Models\Company;
 use App\Models\Document;
+use App\Models\DocumentType;
 use App\Models\Employee;
 use App\Models\User;
 use Filament\Facades\Filament;
@@ -61,7 +64,7 @@ class EmployeeNominationsWidgetTest extends TestCase
         Livewire::test(EmployeeNominationsWidget::class)
             ->assertCanSeeTableRecords([$pending, $toSend, $filed, $missing])
             ->assertCanNotSeeTableRecords([$inactive, $foreign])
-            ->assertSee('In attesa firma')
+            ->assertSee('Da firmare')
             ->assertSee('Da inviare')
             ->assertSee('Istruttore')
             ->assertSee('01/03/2024')
@@ -69,5 +72,52 @@ class EmployeeNominationsWidgetTest extends TestCase
             ->assertCanSeeTableRecords([$toSend])
             ->assertCanNotSeeTableRecords([$pending, $filed, $missing])
             ->assertTableActionExists('export');
+    }
+
+    public function test_widget_badges_count_states_and_name_links_to_filtered_documents(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $company = Company::factory()->create();
+        Filament::setTenant($company);
+
+        $this->nomination($company, $this->employee($company, 'Attesa'), 'pending');
+        $this->nomination($company, $this->employee($company, 'Bozza'), 'draft');
+        $this->nomination($company, $this->employee($company, 'Atti'), 'approved');
+        $this->employee($company, 'Mancante');
+
+        $badges = collect(Livewire::test(EmployeeNominationsWidget::class)->instance()->getWidgetBadges())->pluck('count', 'label');
+
+        $this->assertSame(['Ok' => 1, 'Da inviare' => 1, 'Da firmare' => 1, 'Da predisporre' => 1], $badges->all());
+
+        Livewire::test(EmployeeNominationsWidget::class)
+            ->assertSeeHtml('relation=1')
+            ->assertSeeHtml('tipo_documento=20');
+    }
+
+    public function test_documents_relation_manager_preselects_type_from_link_parameter(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $company = Company::factory()->create();
+        Filament::setTenant($company);
+        DocumentType::query()->forceCreate(['id' => 20, 'name' => 'Nomina Incaricato']);
+        DocumentType::query()->forceCreate(['id' => 21, 'name' => 'Nomina Responsabile']);
+        $employee = $this->employee($company, 'Link');
+        $this->nomination($company, $employee, 'draft');
+        $other = Document::create([
+            'company_id' => $company->id,
+            'documentable_type' => 'employee',
+            'documentable_id' => $employee->id,
+            'document_type_id' => 21,
+            'name' => 'Altro documento',
+            'status' => 'draft',
+        ]);
+        $nomination = Document::where('document_type_id', 20)->first();
+
+        Livewire::withQueryParams(['tipo_documento' => 20])
+            ->test(DocumentsRelationManager::class, ['ownerRecord' => $employee, 'pageClass' => EditEmployee::class])
+            ->assertSet('tipoDocumento', 20)
+            ->assertSet('tableFilters.document_type_id.value', '20')
+            ->assertCanSeeTableRecords([$nomination])
+            ->assertCanNotSeeTableRecords([$other]);
     }
 }

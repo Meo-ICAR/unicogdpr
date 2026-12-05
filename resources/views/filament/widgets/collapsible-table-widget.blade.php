@@ -5,11 +5,15 @@
         collapsible
         persist-collapsed
     >
-        @if ($badge = $this->getWidgetBadge())
+        @if ($badges = $this->getWidgetBadges())
             <x-slot name="afterHeader">
-                <x-filament::badge :color="$this->getWidgetBadgeColor()">
-                    {{ $badge }}
-                </x-filament::badge>
+                <div class="flex flex-wrap items-center gap-2">
+                    @foreach ($badges as $badge)
+                        <x-filament::badge :color="$badge['color']">
+                            {{ $badge['label'] ? $badge['label'].': ' : '' }}{{ $badge['count'] }}
+                        </x-filament::badge>
+                    @endforeach
+                </div>
             </x-slot>
         @endif
 

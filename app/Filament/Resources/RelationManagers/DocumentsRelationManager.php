@@ -53,6 +53,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use Livewire\Attributes\Url;
 use pxlrbt\FilamentExcel\Actions\ExportAction; // <-- Importa il trait
 
 class DocumentsRelationManager extends RelationManager
@@ -176,6 +177,13 @@ class DocumentsRelationManager extends RelationManager
         ];
     }
 
+    /**
+     * Tipo documento preselezionato nel filtro, dal parametro ?tipo_documento=<id>
+     * (link dai widget della dashboard).
+     */
+    #[Url(as: 'tipo_documento')]
+    public ?int $tipoDocumento = null;
+
     public function table(Table $table): Table
     {
         return $table
@@ -267,6 +275,7 @@ class DocumentsRelationManager extends RelationManager
             ->filters([
                 SelectFilter::make('document_type_id')
                     ->label('Tipo documento')
+                    ->default(fn (): ?int => $this->tipoDocumento)
                     ->relationship('documentType', 'name')
                     ->searchable()
                     ->preload(),

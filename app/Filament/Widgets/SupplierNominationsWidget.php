@@ -2,6 +2,8 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Resources\ExternalProcessors\ExternalProcessorResource;
+use App\Filament\Resources\RelationManagers\DocumentsRelationManager;
 use App\Filament\Widgets\Concerns\IsCollapsible;
 use App\Models\ExternalProcessor;
 use App\Services\SupplierChecklist;
@@ -43,7 +45,8 @@ class SupplierNominationsWidget extends BaseWidget
      * @var array<string, string>
      */
     private const STATES = [
-        'pending' => 'In attesa firma',
+        'pending' => 'Da firmare',
+        'to_send' => 'Da inviare',
         'filed' => 'Agli atti',
         'in_contract' => 'Nel contratto',
         'missing' => 'Da predisporre',
@@ -54,23 +57,29 @@ class SupplierNominationsWidget extends BaseWidget
      */
     private const STATE_COLORS = [
         'pending' => 'warning',
+        'to_send' => 'info',
         'filed' => 'success',
         'in_contract' => 'info',
         'missing' => 'danger',
     ];
 
-    public function getWidgetBadge(): ?string
+    /**
+     * @return list<array{label: ?string, count: int|string, color: string}>
+     */
+    public function getWidgetBadges(): array
     {
-        $count = $this->baseQuery()
-            ->whereRaw('('.$this->stateSql().') = ?', ['missing'])
-            ->count();
+        $counts = $this->baseQuery()
+            ->reorder()
+            ->selectRaw('('.$this->stateSql().') as nomination_state, COUNT(*) as total')
+            ->groupBy('nomination_state')
+            ->pluck('total', 'nomination_state');
 
-        return $count > 0 ? (string) $count : null;
-    }
-
-    public function getWidgetBadgeColor(): string
-    {
-        return 'danger';
+        return [
+            ['label' => 'Ok', 'count' => (int) (($counts['filed'] ?? 0) + ($counts['in_contract'] ?? 0)), 'color' => 'success'],
+            ['label' => 'Da inviare', 'count' => (int) ($counts['to_send'] ?? 0), 'color' => 'info'],
+            ['label' => 'Da firmare', 'count' => (int) ($counts['pending'] ?? 0), 'color' => 'warning'],
+            ['label' => 'Da predisporre', 'count' => (int) ($counts['missing'] ?? 0), 'color' => 'danger'],
+        ];
     }
 
     /**
@@ -86,11 +95,13 @@ class SupplierNominationsWidget extends BaseWidget
 
     private function stateSql(): string
     {
-        $pendingStatuses = "d.status IN ('pending', 'draft', 'sent')";
+        $pending = "d.status IN ('pending', 'sent')";
+        $draft = "d.status = 'draft'";
 
         return 'CASE'
-            .' WHEN '.self::nominationExists($pendingStatuses).' THEN \'pending\''
-            .' WHEN '.self::nominationExists("NOT ({$pendingStatuses})").' THEN \'filed\''
+            .' WHEN '.self::nominationExists($pending).' THEN \'pending\''
+            .' WHEN '.self::nominationExists($draft).' THEN \'to_send\''
+            .' WHEN '.self::nominationExists("NOT ({$pending}) AND NOT ({$draft})").' THEN \'filed\''
             .' WHEN external_processors.has_dpa_signed = 1 THEN \'in_contract\''
             .' ELSE \'missing\' END';
     }
@@ -113,6 +124,11 @@ class SupplierNominationsWidget extends BaseWidget
             ->columns([
                 TextColumn::make('name')
                     ->label('Fornitore')
+                    ->url(fn (ExternalProcessor $record): string => ExternalProcessorResource::getUrl('edit', [
+                        'record' => $record,
+                        'relation' => array_search(DocumentsRelationManager::class, ExternalProcessorResource::getRelations(), true),
+                        'tipo_documento' => self::NOMINATION_DOCUMENT_TYPE_ID,
+                    ]))
                     ->weight('bold')
                     ->searchable()
                     ->sortable(),
