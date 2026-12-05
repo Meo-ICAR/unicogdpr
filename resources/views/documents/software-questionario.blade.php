@@ -51,6 +51,29 @@
     @endforeach
 </table>
 @endforeach
+@php
+    $allegati = [
+        ['Certificati di sicurezza (ISO/IEC 27001, 27017, 27018, SOC 2 Type II)', '2.1'],
+        ['Executive summary dell\'ultimo Vulnerability Assessment / Penetration Test di terza parte', '2.7'],
+        ['Polizza cyber risk / RC professionale (compagnia, numero, massimale)', '1.4'],
+        ['Piano di continuità operativa e disaster recovery, con SLA, RTO e RPO', '1.3'],
+        ['Descrizione dell\'architettura: segregazione dei dati, cifratura, MFA e RBAC', '2.2, 2.3, 2.4'],
+        ['Procedura di gestione dei data breach (notifica entro 24 ore) e contatto del team di sicurezza', '3.3'],
+        ['Designazione degli amministratori di sistema e registrazione degli accessi', '2.6'],
+        ['Documento D compilato: elenco dei sub-responsabili', '3.1'],
+        ['Se i dati escono dal SEE: SCC con TIA oppure prova di adesione al DPF', '3.2'],
+        ['Se il software ha funzioni di AI: dichiarazione che i dati non sono usati per l\'addestramento', '2.8'],
+        ['Formati e tempi di esportazione e cancellazione dei dati', '3.4'],
+    ];
+@endphp
+<h2>Allegati attesi</h2>
+<p>Il Fornitore allega la documentazione indicata e spunta la casella corrispondente. Le voci condizionate (extra-SEE, AI) si allegano solo se pertinenti.</p>
+<table style="width:100%; border-collapse:collapse; page-break-inside: avoid;">
+    <tr><th style="width:6%; border:1px solid #999; padding:4px;">N.</th><th style="border:1px solid #999; padding:4px; text-align:left;">Documento</th><th style="width:14%; border:1px solid #999; padding:4px;">Quesito</th><th style="width:12%; border:1px solid #999; padding:4px;">Allegato</th></tr>
+    @foreach($allegati as [$doc, $ref])
+    <tr><td style="border:1px solid #999; padding:4px; text-align:center;">{{ $loop->iteration }}</td><td style="border:1px solid #999; padding:4px;">{{ $doc }}</td><td style="border:1px solid #999; padding:4px; text-align:center;">{{ $ref }}</td><td style="border:1px solid #999; padding:4px; text-align:center;">[&nbsp;&nbsp;]</td></tr>
+    @endforeach
+</table>
 <table class="signatures-table" style="page-break-inside: avoid;">
     <tr>
         <td>
