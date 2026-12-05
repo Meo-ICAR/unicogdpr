@@ -87,6 +87,9 @@ class UnreadEmailsWidget extends BaseWidget
                     ->sortable(),
                 TextColumn::make('subject')
                     ->label('Oggetto')
+                    ->url(fn (IncomingEmail $record): ?string => $record->company
+                        ? IncomingEmailResource::getUrl('view', ['record' => $record], tenant: $record->company)
+                        : null)
                     ->limit(70)
                     ->searchable()
                     ->sortable(),

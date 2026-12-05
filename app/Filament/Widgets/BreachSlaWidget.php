@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Resources\DataBreaches\DataBreachResource;
 use App\Filament\Widgets\Concerns\IsCollapsible;
 use App\Models\DataBreach;
 use Filament\Tables\Columns\TextColumn;
@@ -36,20 +37,30 @@ class BreachSlaWidget extends BaseWidget
     protected function pendingNotificationsQuery(): Builder
     {
         return DataBreach::query()
+            ->with('company')
             ->where('is_notifiable_to_authority', true)
             ->whereNull('authority_notified_at')
             ->whereNotNull('discovered_at');
+    }
+
+    private function urlFor(DataBreach $record): ?string
+    {
+        return $record->company
+            ? DataBreachResource::getUrl('edit', ['record' => $record], tenant: $record->company)
+            : null;
     }
 
     public function table(Table $table): Table
     {
         return $table
             ->query($this->pendingNotificationsQuery()->orderBy('discovered_at'))
+            ->recordUrl(fn (DataBreach $record): ?string => $this->urlFor($record))
             ->emptyStateHeading('Nessuna notifica al Garante pendente')
             ->emptyStateDescription('Tutti gli incidenti notificabili sono stati gestiti entro i termini.')
             ->columns([
                 TextColumn::make('name')
                     ->label('Incidente')
+                    ->url(fn (DataBreach $record): ?string => $this->urlFor($record))
                     ->description(fn (DataBreach $r) => $r->company?->name)
                     ->weight('semibold')
                     ->wrap()

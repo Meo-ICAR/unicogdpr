@@ -49,6 +49,9 @@ class DsarOverviewWidget extends BaseWidget
             ->columns([
                 TextColumn::make('requester_name')
                     ->label('Richiedente')
+                    ->url(fn (DataSubjectRequest $record): ?string => $record->company
+                        ? DataSubjectRequestResource::getUrl('edit', ['record' => $record], tenant: $record->company)
+                        : null)
                     ->description(fn (DataSubjectRequest $r) => $r->requester_email)
                     ->weight('semibold')
                     ->searchable()

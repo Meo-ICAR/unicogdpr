@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Resources\Dpias\DpiaResource;
 use App\Filament\Widgets\Concerns\IsCollapsible;
 use App\Models\Dpia;
 use App\Models\DpiaItem;
@@ -36,17 +37,26 @@ class HighRiskDpiaWidget extends BaseWidget
         return $count > 0 ? (string) $count : null;
     }
 
+    private function urlFor(Dpia $record): ?string
+    {
+        return $record->company
+            ? DpiaResource::getUrl('edit', ['record' => $record], tenant: $record->company)
+            : null;
+    }
+
     public function table(Table $table): Table
     {
         return $table
             ->query(
                 Dpia::query()
-                    ->with(['processingActivity', 'items'])
+                    ->with(['processingActivity', 'items', 'company'])
                     ->latest()
             )
+            ->recordUrl(fn (Dpia $record): ?string => $this->urlFor($record))
             ->columns([
                 TextColumn::make('name')
                     ->label('Valutazione d\'Impatto')
+                    ->url(fn (Dpia $record): ?string => $this->urlFor($record))
                     ->weight('bold')
                     ->searchable()
                     ->sortable(),

@@ -71,6 +71,9 @@ class AuditsOverviewWidget extends BaseWidget
             ->columns([
                 TextColumn::make('protocol_number')
                     ->label('Protocollo')
+                    ->url(fn (Audit $record): ?string => $record->company
+                        ? AuditResource::getUrl('edit', ['record' => $record], tenant: $record->company)
+                        : null)
                     ->weight('semibold')
                     ->searchable()
                     ->sortable(),
