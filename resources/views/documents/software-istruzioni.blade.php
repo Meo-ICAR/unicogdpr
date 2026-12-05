@@ -35,8 +35,11 @@
 </div>
 <table style="width:100%; border-collapse:collapse;">
     <tr><th style="width:28%; {{ $cell }} text-align:left;">Campo</th><th style="{{ $cell }} text-align:left;">Dettaglio</th></tr>
-    <tr><td style="{{ $cell }}"><strong>Titolare del Trattamento</strong></td><td style="{{ $cell }}">{{ $company->name }}@if($company->address), con sede legale in {{ $company->address }}@endif, C.F. e P.IVA {{ $company->vat_number ?: $blank }}, iscritta all'Elenco dei Mediatori Creditizi tenuto dall'OAM@if($legalRepresentative), in persona del Legale Rappresentante pro tempore {{ $legalRepresentative }}@endif</td></tr>
+    <tr><td style="{{ $cell }}"><strong>Titolare del Trattamento</strong></td><td style="{{ $cell }}">{{ $company->name }}@if($company->address), con sede legale in {{ $company->address }}@endif, C.F. e P.IVA {{ $company->vat_number ?: $blank }}, iscritta all'Elenco dei Mediatori Creditizi tenuto dall'OAM{{ '' }}@if($legalRepresentative), in persona del Legale Rappresentante pro tempore {{ $legalRepresentative }}@endif</td></tr>
     <tr><td style="{{ $cell }}"><strong>Responsabile del Trattamento</strong></td><td style="{{ $cell }}">{{ $processor->name }}, P.IVA / C.F. {{ $processor->vat_number ?: $blank }}, sede legale: {{ $processor->address ?: $blank }}</td></tr>
+    @if ($processor->dpo_contact)
+    <tr><td style="{{ $cell }}"><strong>DPO / referente privacy del Responsabile</strong></td><td style="{{ $cell }}">{{ $processor->dpo_contact }}</td></tr>
+    @endif
     <tr><td style="{{ $cell }}"><strong>Software / Servizio oggetto di nomina</strong></td><td style="{{ $cell }}">{{ $softwareName }} — Cloud / SaaS</td></tr>
     <tr><td style="{{ $cell }}"><strong>Riferimento Contratto / Atto di Nomina</strong></td><td style="{{ $cell }}">{{ $contractRef }} — Rif. Documento B (Atto di Nomina)</td></tr>
 </table>

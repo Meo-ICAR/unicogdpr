@@ -56,6 +56,9 @@
 <table style="width:100%; border-collapse:collapse; margin-top:10px;">
     <tr><td style="width:28%; {{ $cell }}"><strong>Titolare del Trattamento</strong></td><td style="{{ $cell }}">{{ $company->name }}, P.IVA {{ $company->vat_number ?: $blank }}@if($company->address), sede legale in {{ $company->address }}@endif</td></tr>
     <tr><td style="{{ $cell }}"><strong>Società Fornitrice (Responsabile)</strong></td><td style="{{ $cell }}">{{ $processor->name }}, P.IVA / C.F. {{ $processor->vat_number ?: $blank }}, sede legale: {{ $processor->address ?: $blank }}</td></tr>
+    @if ($processor->dpo_contact)
+    <tr><td style="{{ $cell }}"><strong>DPO / referente privacy del Responsabile</strong></td><td style="{{ $cell }}">{{ $processor->dpo_contact }}</td></tr>
+    @endif
     <tr><td style="{{ $cell }}"><strong>Software / Servizio oggetto di valutazione</strong></td><td style="{{ $cell }}">{{ $softwareName }}</td></tr>
     <tr><td style="{{ $cell }}"><strong>Riferimento Offerta / Contratto</strong></td><td style="{{ $cell }}">{{ $contractRef }}</td></tr>
     <tr><td style="{{ $cell }}"><strong>Data invio / Scadenza restituzione</strong></td><td style="{{ $cell }}">Invio: {{ $date->format('d/m/Y') }} — Restituzione entro: ____/____/________</td></tr>
