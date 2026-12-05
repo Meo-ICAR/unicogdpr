@@ -55,7 +55,7 @@
 </div>
 <table style="width:100%; border-collapse:collapse; margin-top:10px;">
     <tr><td style="width:28%; {{ $cell }}"><strong>Titolare del Trattamento</strong></td><td style="{{ $cell }}">{{ $company->name }}, P.IVA {{ $company->vat_number ?: $blank }}@if($company->address), sede legale in {{ $company->address }}@endif</td></tr>
-    <tr><td style="{{ $cell }}"><strong>Società Fornitrice (Responsabile)</strong></td><td style="{{ $cell }}">{{ $processor->name }}, P.IVA / C.F. {{ $processor->vat_number ?: $blank }}, sede legale: {{ $processor->address ?: $blank }}</td></tr>
+    <tr><td style="{{ $cell }}"><strong>Società Fornitrice (Responsabile)</strong></td><td style="{{ $cell }}">{{ $processor->name }}, P.IVA / C.F. {{ $processor->vat_number ?: $blank }}, sede legale: {{ $processor->address ?: $blank }}@if ($processor->legal_representative), legale rappresentante: {{ $processor->legal_representative }}@endif</td></tr>
     @if ($processor->dpo_contact)
     <tr><td style="{{ $cell }}"><strong>DPO / referente privacy del Responsabile</strong></td><td style="{{ $cell }}">{{ $processor->dpo_contact }}</td></tr>
     @endif

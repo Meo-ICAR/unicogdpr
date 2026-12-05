@@ -33,7 +33,7 @@
 <table class="signatures-table" style="page-break-inside: avoid;">
     <tr>
         <td><strong>Per il Titolare del Trattamento</strong><br>{{ $company->name }}<br>Il Legale Rappresentante: {{ $legalRepresentative ?: $blank }}<br>Data: {{ $date->format('d/m/Y') }}@include('documents._firma-titolare')<div class="signature-line">Firma</div></td>
-        <td><strong>Per il Responsabile del Trattamento</strong><br>{{ $processor->name }}<br>Il Legale Rappresentante: {{ $blank }}<br>Data: ____/____/________<div class="signature-line">Timbro e firma</div></td>
+        <td><strong>Per il Responsabile del Trattamento</strong><br>{{ $processor->name }}<br>Il Legale Rappresentante: {{ $processor->legal_representative ?: $blank }}<br>Data: ____/____/________<div class="signature-line">Timbro e firma</div></td>
     </tr>
 </table>
 @endsection

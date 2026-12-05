@@ -36,7 +36,7 @@
 <table style="width:100%; border-collapse:collapse;">
     <tr><th style="width:28%; {{ $cell }} text-align:left;">Campo</th><th style="{{ $cell }} text-align:left;">Dettaglio</th></tr>
     <tr><td style="{{ $cell }}"><strong>Titolare del Trattamento</strong></td><td style="{{ $cell }}">{{ $company->name }}@if($company->address), con sede legale in {{ $company->address }}@endif, C.F. e P.IVA {{ $company->vat_number ?: $blank }}, iscritta all'Elenco dei Mediatori Creditizi tenuto dall'OAM{{ '' }}@if($legalRepresentative), in persona del Legale Rappresentante pro tempore {{ $legalRepresentative }}@endif</td></tr>
-    <tr><td style="{{ $cell }}"><strong>Responsabile del Trattamento</strong></td><td style="{{ $cell }}">{{ $processor->name }}, P.IVA / C.F. {{ $processor->vat_number ?: $blank }}, sede legale: {{ $processor->address ?: $blank }}</td></tr>
+    <tr><td style="{{ $cell }}"><strong>Responsabile del Trattamento</strong></td><td style="{{ $cell }}">{{ $processor->name }}, P.IVA / C.F. {{ $processor->vat_number ?: $blank }}, sede legale: {{ $processor->address ?: $blank }}@if ($processor->legal_representative), legale rappresentante: {{ $processor->legal_representative }}@endif</td></tr>
     @if ($processor->dpo_contact)
     <tr><td style="{{ $cell }}"><strong>DPO / referente privacy del Responsabile</strong></td><td style="{{ $cell }}">{{ $processor->dpo_contact }}</td></tr>
     @endif
@@ -70,7 +70,7 @@
 <table class="signatures-table" style="page-break-inside: avoid;">
     <tr>
         <td><strong>Per il Titolare del Trattamento</strong><br>Società: {{ $company->name }}<br>Il Legale Rappresentante: {{ $legalRepresentative ?: $blank }}<br>Data: {{ $date->format('d/m/Y') }}<br>@include('documents._firma-titolare')<div class="signature-line">Timbro e firma del Titolare del Trattamento</div></td>
-        <td><strong>Per presa visione e accettazione, il Responsabile</strong><br>Società: {{ $processor->name }}<br>Il Legale Rappresentante: {{ $blank }}<br>Data: ____/____/________<div class="signature-line">Timbro e firma del Responsabile del Trattamento</div></td>
+        <td><strong>Per presa visione e accettazione, il Responsabile</strong><br>Società: {{ $processor->name }}<br>Il Legale Rappresentante: {{ $processor->legal_representative ?: $blank }}<br>Data: ____/____/________<div class="signature-line">Timbro e firma del Responsabile del Trattamento</div></td>
     </tr>
 </table>
 @endsection

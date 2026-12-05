@@ -47,6 +47,9 @@ class ExternalProcessorForm
                             ->label('Telefono')
                             ->tel()
                             ->maxLength(50),
+                        TextInput::make('legal_representative')
+                            ->label('Legale rappresentante del Responsabile')
+                            ->maxLength(255),
                         TextInput::make('dpo_contact')
                             ->label('Contatto DPO del Responsabile')
                             ->maxLength(255)
