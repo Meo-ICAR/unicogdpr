@@ -32,7 +32,7 @@
 </ol>
 <table class="signatures-table">
     <tr>
-        <td><strong>Per il Titolare:</strong><div class="signature-line">{{ $company->name }}@if($legalRepresentative) &mdash; {{ $legalRepresentative }}@endif</div></td>
+        <td><strong>Per il Titolare:</strong>@include('documents._firma-titolare')<div class="signature-line">{{ $company->name }}@if($legalRepresentative) &mdash; {{ $legalRepresentative }}@endif</div></td>
         <td><strong>Per presa visione, il Fornitore:</strong><div class="signature-line">{{ $processor->name }}</div></td>
     </tr>
 </table>

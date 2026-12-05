@@ -85,7 +85,7 @@ class DocumentGeneratorService
             'date' => isset($options['date']) ? Carbon::parse($options['date']) : now(),
             'servicesDescription' => $options['services_description'] ?? $processor->processing_description,
             'roleProfiles' => NominaRoleProfiles::for($options['roles'] ?? []),
-            'legalRepresentative' => $options['legal_representative'] ?? null,
+            'legalRepresentative' => $options['legal_representative'] ?? $this->legalRepresentativeName($company),
         ];
 
         return Pdf::loadView('documents.nomina-responsabile-esterno', $data)
@@ -101,12 +101,26 @@ class DocumentGeneratorService
      */
     private function supplierData(ExternalProcessor $processor, array $options): array
     {
+        $company = $this->getCompany($processor->company);
+
         return [
-            'company' => $this->getCompany($processor->company),
+            'company' => $company,
             'processor' => $processor,
             'date' => isset($options['date']) ? Carbon::parse($options['date']) : now(),
-            'legalRepresentative' => $options['legal_representative'] ?? null,
+            'legalRepresentative' => $options['legal_representative'] ?? $this->legalRepresentativeName($company),
         ];
+    }
+
+    /**
+     * Nome del legale rappresentante (amministratore delegato in organigramma), se presente.
+     */
+    private function legalRepresentativeName(Company $company): ?string
+    {
+        return Employee::query()
+            ->where('company_id', $company->id)
+            ->whereJsonContains('employee_roles', 'amministratore delegato')
+            ->first()
+            ?->full_name;
     }
 
     /**

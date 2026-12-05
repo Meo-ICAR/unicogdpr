@@ -30,5 +30,8 @@
         <td><strong>Compilato da (nome e ruolo):</strong><div class="signature-line">&nbsp;</div></td>
         <td><strong>Firma del legale rappresentante del fornitore:</strong><div class="signature-line">{{ $processor->name }}</div></td>
     </tr>
+    <tr>
+        <td colspan="2"><strong>Per il Titolare, per ricezione:</strong>@include('documents._firma-titolare')<div class="signature-line">{{ $company->name }}@if($legalRepresentative) &mdash; {{ $legalRepresentative }}@endif</div></td>
+    </tr>
 </table>
 @endsection
