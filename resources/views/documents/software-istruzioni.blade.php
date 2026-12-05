@@ -1,0 +1,41 @@
+@extends('documents.layout')
+
+@section('title', 'Documento C - Istruzioni documentate al Responsabile (software SaaS) - ' . $processor->name)
+
+@section('content')
+@php($blank = '________________')
+<div class="doc-title-box">
+    <div class="doc-title">Documento C — Istruzioni documentate al Responsabile del trattamento</div>
+    <div class="doc-subtitle">Allegato tecnico-operativo alla nomina — Art. 28, par. 3, lett. a) GDPR</div>
+</div>
+@include('documents._software-parti')
+
+<h2>1. Perimetro e Caratteristiche del Trattamento</h2>
+<table style="width:100%; border-collapse:collapse;">
+    <tr><th style="width:26%; border:1px solid #999; padding:4px; text-align:left;">Elemento del Trattamento</th><th style="border:1px solid #999; padding:4px; text-align:left;">Descrizione Vincolante</th></tr>
+    <tr><td style="border:1px solid #999; padding:4px;"><strong>Oggetto e natura</strong></td><td style="border:1px solid #999; padding:4px;">Erogazione in modalità Cloud / SaaS del software {{ $softwareName }} e relativi servizi di hosting, manutenzione, backup e assistenza tecnica per la gestione operativa e l'istruttoria delle pratiche di mediazione creditizia.</td></tr>
+    <tr><td style="border:1px solid #999; padding:4px;"><strong>Finalità del trattamento</strong></td><td style="border:1px solid #999; padding:4px;">Esclusivamente l'esecuzione delle prestazioni contrattuali per conto del Titolare. È tassativamente vietato qualsiasi utilizzo dei dati per finalità proprie del Fornitore, profilazione commerciale, analisi statistiche non anonimizzate o addestramento di algoritmi di Intelligenza Artificiale.</td></tr>
+    <tr><td style="border:1px solid #999; padding:4px;"><strong>Categorie di interessati</strong></td><td style="border:1px solid #999; padding:4px;">(a) Clienti richiedenti finanziamento, coobbligati e garanti; (b) potenziali clienti (prospect / lead); (c) collaboratori della rete distributiva iscritti OAM e dipendenti/operatori del Titolare; (d) referenti di banche, intermediari finanziari e fornitori convenzionati.</td></tr>
+    <tr><td style="border:1px solid #999; padding:4px;"><strong>Categorie di dati trattati</strong></td><td style="border:1px solid #999; padding:4px;"><strong>Dati comuni:</strong> anagrafici, codici fiscali, recapiti, estremi documenti di identità, dati lavorativi, reddituali (buste paga, CU, modelli Redditi, cedolini pensione), patrimoniali, bancari (IBAN, estratti conto), finanziari e creditizi (CRIF/SIC, impegni in corso).<br><strong>Categorie particolari (art. 9 GDPR) e dati giudiziari (art. 10 GDPR):</strong> limitatamente a quanto contenuto nella documentazione allegata alle pratiche istruttorie (es. trattenute sindacali, indennità di malattia/maternità o invalidità risultanti da buste paga/cedolini per cessione del quinto; questionari sanitari per polizze assicurative CPI; visure protesti, pignoramenti o carichi pendenti).</td></tr>
+    <tr><td style="border:1px solid #999; padding:4px;"><strong>Operazioni di trattamento</strong></td><td style="border:1px solid #999; padding:4px;">Raccolta, registrazione, organizzazione, strutturazione, conservazione su infrastruttura cloud, consultazione, elaborazione funzionale all'istruttoria, trasmissione cifrata su impulso del Titolare, backup e cancellazione.</td></tr>
+    <tr><td style="border:1px solid #999; padding:4px;"><strong>Durata del trattamento</strong></td><td style="border:1px solid #999; padding:4px;">Per l'intera durata del Contratto e fino al completamento delle procedure di restituzione e cancellazione di cui al successivo punto 2.7.</td></tr>
+</table>
+
+<h2>2. Istruzioni Tecniche e Organizzative Vincolanti</h2>
+<ol>
+    <li><strong>Canale ufficiale per notifiche Data Breach (entro 24 ore):</strong> ogni segnalazione di violazione dei dati personali deve essere inviata contestualmente via PEC a {{ $company->pec ?: '[PEC aziendale '.$company->name.']' }} e via email al DPO all'indirizzo {{ $company->email ?: '[Email DPO '.$company->name.']' }}, riportando nell'oggetto "URGENTE - NOTIFICA DATA BREACH ART. 33 GDPR". La prima notifica entro 24 ore deve indicare natura della violazione, categorie e numero approssimativo di interessati/record coinvolti, misure immediate adottate e contatto del referente tecnico; seguono aggiornamenti ogni 12 ore fino alla chiusura dell'incidente.</li>
+    <li><strong>Segregazione logica della rete collaboratori OAM (RBAC) e MFA:</strong> il sistema deve garantire una rigorosa compartimentazione logica dei dati affinché ciascun collaboratore/punto operativo della rete del Titolare possa accedere esclusivamente alle anagrafiche e ai fascicoli di propria competenza, riservando le viste aggregate ai soli profili amministrativi/direzionali autorizzati da {{ $company->name }}. L'autenticazione a due fattori (MFA) deve essere attiva e obbligatoria per tutti gli account utente e amministrativi.</li>
+    <li><strong>Cifratura, protezione perimetrale e vulnerabilità:</strong> tutti i dati devono essere cifrati in transito mediante protocollo TLS 1.2 o superiore e cifrati a riposo (database, repository documentali e volumi di backup) con algoritmi standard robusti (es. AES-256). Il Responsabile garantisce l'applicazione tempestiva delle patch di sicurezza critiche (entro 72 ore dal rilascio) e l'esecuzione almeno annuale di Vulnerability Assessment e Penetration Test.</li>
+    <li><strong>Tracciamento (Audit Log) e Amministratori di Sistema:</strong> il software deve registrare in modo non alterabile gli eventi di accesso e le operazioni critiche (consultazione fascicoli, download/esportazione documenti, modifica anagrafiche o IBAN) conservando i log applicativi per almeno [12 / 24] mesi e rendendoli esportabili dal Titolare. I log degli Amministratori di Sistema del Fornitore devono essere conservati per almeno 6 mesi secondo il Provvedimento Garante 27/11/2008.</li>
+    <li><strong>Continuità operativa, Backup e Portabilità Antiriciclaggio:</strong> il Responsabile esegue backup automatici almeno giornalieri su siti geograficamente ridondati all'interno dello Spazio Economico Europeo, verificandone periodicamente la ripristinabilità. Per consentire al Titolare l'adempimento degli obblighi di conservazione decennale previsti dalla normativa antiriciclaggio (D.Lgs. 231/2007), il software deve permettere in qualsiasi momento l'esportazione massiva e on-demand dei dati strutturati (CSV/JSON) e dei fascicoli documentali allegati (PDF) completi di metadati e riferimenti temporali.</li>
+    <li><strong>Gestione delle richieste degli interessati:</strong> qualora un interessato rivolga direttamente al Responsabile una richiesta ai sensi degli artt. 15–22 GDPR, il Responsabile non deve fornire risposta nel merito ma inoltrare la richiesta al Titolare entro e non oltre 2 (due) giorni lavorativi dalla ricezione, astenendosi da qualsiasi iniziativa autonoma.</li>
+    <li><strong>Restituzione e cancellazione certificata a fine rapporto:</strong> alla cessazione del Contratto, il Responsabile mette a disposizione del Titolare per 30 (trenta) giorni solari un'esportazione completa, integrale e leggibile di tutti i database e dei documenti caricati. Decorsi i 30 giorni e ricevuta conferma scritta di avvenuta acquisizione da parte del Titolare, il Responsabile procede entro i successivi 15 (quindici) giorni alla cancellazione irreversibile dei dati dagli ambienti di produzione e, entro un massimo di 90 (novanta) giorni dalla cessazione, alla sovrascrittura definitiva delle copie di backup, rilasciando dichiarazione scritta sottoscritta dal legale rappresentante.</li>
+</ol>
+
+<table class="signatures-table" style="page-break-inside: avoid;">
+    <tr>
+        <td><strong>Per il Titolare del Trattamento</strong><br>{{ $company->name }}<br>Il Legale Rappresentante: {{ $legalRepresentative ?: $blank }}<br>Data: {{ $date->format('d/m/Y') }}@include('documents._firma-titolare')<div class="signature-line">Firma</div></td>
+        <td><strong>Per presa visione e accettazione, il Responsabile</strong><br>{{ $processor->name }}<br>Il Legale Rappresentante: {{ $blank }}<br>Data: ____/____/________<div class="signature-line">Timbro e firma</div></td>
+    </tr>
+</table>
+@endsection

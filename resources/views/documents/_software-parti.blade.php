@@ -1,0 +1,10 @@
+@php
+    $blank = '________________';
+    $vat = fn ($v) => filled($v) ? $v : $blank;
+@endphp
+<p>
+    <strong>Titolare del Trattamento:</strong> {{ $company->name }}, P.IVA {{ $vat($company->vat_number) }}@if($company->address), con sede legale in {{ $company->address }}@endif<br>
+    <strong>Società Fornitrice:</strong> {{ $processor->name }}, P.IVA / C.F. {{ $vat($processor->vat_number) }}, sede legale: {{ $processor->address ?: $blank }}<br>
+    <strong>Software / Servizio:</strong> {{ $softwareName }}<br>
+    <strong>Riferimento contratto:</strong> {{ $contractRef }}
+</p>

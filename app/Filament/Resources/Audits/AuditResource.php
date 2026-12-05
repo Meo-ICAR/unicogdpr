@@ -57,10 +57,10 @@ class AuditResource extends Resource
     public static function getRelations(): array
     {
         return [
+            DocumentsRelationManager::class,
             AuditChecklistItemsRelationManager::class,
             AuditChecklistEvaluationsRelationManager::class,
             FindingsRelationManager::class,
-            DocumentsRelationManager::class,
         ];
     }
 

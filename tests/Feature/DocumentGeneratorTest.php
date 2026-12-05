@@ -182,4 +182,36 @@ class DocumentGeneratorTest extends TestCase
     {
         $this->assertNull((new Company(['name' => 'Acme S.r.l.']))->signatureStampDataUri());
     }
+
+    public function test_pacchetto_fornitore_software_genera_i_documenti_a_b_c_d(): void
+    {
+        $service = app(DocumentGeneratorService::class);
+        $processor = new ExternalProcessor(['name' => 'Software Srl', 'processing_description' => 'Gestionale cloud']);
+        $processor->setRelation('company', new Company(['name' => 'Acme S.r.l.']));
+
+        foreach ([
+            $service->generateQuestionarioDueDiligence($processor, ['software' => true]),
+            $service->generateNominaResponsabileEsterno($processor, ['software' => true]),
+            $service->generateIstruzioniResponsabile($processor, ['software' => true]),
+            $service->generateAutorizzazioneSubResponsabili($processor, ['software' => true]),
+        ] as $pdf) {
+            $this->assertStringStartsWith('%PDF-', $pdf->output());
+        }
+
+        $html = view('documents.software-nomina', [
+            'company' => new Company(['name' => 'Acme S.r.l.']), 'processor' => $processor, 'date' => now(),
+            'legalRepresentative' => 'Mario Rossi', 'softwareName' => 'Gestionale', 'contractRef' => 'contratto',
+        ])->render();
+        $this->assertStringContainsString('Art. 3 — Sub-responsabili', $html);
+        $this->assertStringContainsString('Mario Rossi', $html);
+    }
+
+    public function test_fornitore_non_software_usa_i_template_generici(): void
+    {
+        $processor = new ExternalProcessor(['name' => 'Studio Bianchi', 'company_id' => 'x']);
+        $processor->setRelation('company', new Company(['name' => 'Acme S.r.l.']));
+
+        $this->assertFalse($processor->isSoftwareProvider());
+        $this->assertStringStartsWith('%PDF-', app(DocumentGeneratorService::class)->generateQuestionarioDueDiligence($processor)->output());
+    }
 }

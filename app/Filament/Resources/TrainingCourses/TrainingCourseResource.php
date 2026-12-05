@@ -47,8 +47,8 @@ class TrainingCourseResource extends Resource
     public static function getRelations(): array
     {
         return [
-            TrainingRecordsRelationManager::class,
             DocumentsRelationManager::class,
+            TrainingRecordsRelationManager::class,
         ];
     }
 

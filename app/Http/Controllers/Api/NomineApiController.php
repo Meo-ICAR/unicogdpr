@@ -7,7 +7,6 @@ use App\Models\Company;
 use App\Models\Document;
 use App\Models\Employee;
 use App\Models\ExternalProcessor;
-use App\Models\SoftwareApplication;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -86,8 +85,8 @@ class NomineApiController extends Controller
                 'pec' => $isProcessor ? $subject->pec : null,
             ],
             'pdf_url' => $this->pdfPath($nomina) ? route('api.nomine.pdf', $nomina) : null,
-            'fornitore_software' => $isProcessor && $this->isSoftwareProvider($subject),
-            'allegati' => $isProcessor && $this->isSoftwareProvider($subject) ? $this->allegati($nomina) : [],
+            'fornitore_software' => $isProcessor && $subject->isSoftwareProvider(),
+            'allegati' => $isProcessor && $subject->isSoftwareProvider() ? $this->allegati($nomina) : [],
         ];
     }
 
@@ -108,27 +107,6 @@ class NomineApiController extends Controller
             ->map(fn (Document $allegato): array => ['nome' => $allegato->name, 'pdf_url' => route('api.nomine.pdf', $allegato)])
             ->values()
             ->all();
-    }
-
-    /**
-     * Un fornitore è software se la società ha un'applicazione censita (software_applications) con quel produttore come provider.
-     */
-    private function isSoftwareProvider(ExternalProcessor $processor): bool
-    {
-        $name = $this->normalizeProvider($processor->name);
-
-        return SoftwareApplication::query()
-            ->where('company_id', $processor->company_id)
-            ->pluck('provider_name')
-            ->contains(fn (?string $provider): bool => $name !== '' && $this->normalizeProvider((string) $provider) === $name);
-    }
-
-    private function normalizeProvider(string $name): string
-    {
-        $name = preg_replace('/\([^)]*\)/', ' ', mb_strtolower($name));
-        $name = preg_replace('/\b(s\.?r\.?l\.?s?|s\.?p\.?a\.?|s\.?a\.?s\.?|inc|llc|ltd|corporation|the)\b\.?/u', ' ', (string) $name);
-
-        return (string) preg_replace('/[^a-z0-9]+/', '', (string) $name);
     }
 
     private function pdfPath(Document $document): ?string

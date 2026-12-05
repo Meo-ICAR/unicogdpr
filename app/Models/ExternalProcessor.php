@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Collection;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 use Spatie\MediaLibrary\HasMedia;
@@ -112,6 +113,36 @@ class ExternalProcessor extends Model implements HasMedia
     /**
      * Verifica se il DPA è in scadenza nei prossimi $days giorni.
      */
+    /**
+     * Applicazioni censite (software_applications) il cui produttore è questo fornitore: confronto sul nome normalizzato.
+     *
+     * @return Collection<int, SoftwareApplication>
+     */
+    public function softwareApplications(): Collection
+    {
+        $name = self::normalizeProviderName((string) $this->name);
+
+        return SoftwareApplication::query()
+            ->where('company_id', $this->company_id)
+            ->get()
+            ->filter(fn (SoftwareApplication $app): bool => $name !== '' && self::normalizeProviderName((string) $app->provider_name) === $name)
+            ->values();
+    }
+
+    /** Un fornitore è software (SaaS/cloud) se la società ha un'applicazione censita con lui come produttore. */
+    public function isSoftwareProvider(): bool
+    {
+        return $this->softwareApplications()->isNotEmpty();
+    }
+
+    public static function normalizeProviderName(string $name): string
+    {
+        $name = preg_replace('/\([^)]*\)/', ' ', mb_strtolower($name));
+        $name = preg_replace('/\b(s\.?r\.?l\.?s?|s\.?p\.?a\.?|s\.?a\.?s\.?|inc|llc|ltd|corporation|the)\b\.?/u', ' ', (string) $name);
+
+        return (string) preg_replace('/[^a-z0-9]+/', '', (string) $name);
+    }
+
     public function isDpaExpiringSoon(int $days = 30): bool
     {
         return $this->dpa_expires_at

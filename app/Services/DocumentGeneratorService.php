@@ -88,6 +88,10 @@ class DocumentGeneratorService
             'legalRepresentative' => $options['legal_representative'] ?? $this->legalRepresentativeName($company),
         ];
 
+        if ($this->isSoftware($processor, $options)) {
+            return $this->renderSupplierPdf('documents.software-nomina', $this->softwareData($processor, $options));
+        }
+
         return Pdf::loadView('documents.nomina-responsabile-esterno', $data)
             ->setPaper('a4', 'portrait')
             ->setOption(['isHtml5ParserEnabled' => true, 'isRemoteEnabled' => true]);
@@ -112,6 +116,32 @@ class DocumentGeneratorService
     }
 
     /**
+     * Per i fornitori software (SaaS/cloud) valgono i documenti del pacchetto di qualifica A-D; `software` nelle opzioni forza la scelta.
+     *
+     * @param  array<string, mixed>  $options
+     */
+    private function isSoftware(ExternalProcessor $processor, array $options): bool
+    {
+        return (bool) ($options['software'] ?? $processor->isSoftwareProvider());
+    }
+
+    /**
+     * Dati del pacchetto software: nome del software dalle applicazioni censite e riferimento del contratto.
+     *
+     * @param  array<string, mixed>  $options
+     * @return array<string, mixed>
+     */
+    private function softwareData(ExternalProcessor $processor, array $options): array
+    {
+        $names = $processor->softwareApplications()->pluck('name')->filter()->unique()->values();
+
+        return $this->supplierData($processor, $options) + [
+            'softwareName' => $names->isNotEmpty() ? $names->implode(', ') : ($processor->processing_description ?: '________________'),
+            'contractRef' => $processor->contract_date ? 'contratto del '.$processor->contract_date->format('d/m/Y') : '________________ (n. e data)',
+        ];
+    }
+
+    /**
      * Nome del legale rappresentante (amministratore delegato in organigramma), se presente.
      */
     private function legalRepresentativeName(Company $company): ?string
@@ -130,6 +160,10 @@ class DocumentGeneratorService
      */
     public function generateQuestionarioDueDiligence(ExternalProcessor $processor, array $options = []): DomPdfWrapper
     {
+        if ($this->isSoftware($processor, $options)) {
+            return $this->renderSupplierPdf('documents.software-questionario', $this->softwareData($processor, $options));
+        }
+
         $sections = [
             'Organizzazione e governance' => [
                 'Ragione sociale, sede legale e sedi di erogazione del servizio',
@@ -171,6 +205,10 @@ class DocumentGeneratorService
      */
     public function generateAutorizzazioneSubResponsabili(ExternalProcessor $processor, array $options = []): DomPdfWrapper
     {
+        if ($this->isSoftware($processor, $options)) {
+            return $this->renderSupplierPdf('documents.software-subresponsabili', $this->softwareData($processor, $options));
+        }
+
         $general = $options['general'] ?? (bool) $processor->general_authorization_granted;
 
         return $this->renderSupplierPdf('documents.autorizzazione-subresponsabili', $this->supplierData($processor, $options) + ['general' => $general]);
@@ -183,6 +221,10 @@ class DocumentGeneratorService
      */
     public function generateIstruzioniResponsabile(ExternalProcessor $processor, array $options = []): DomPdfWrapper
     {
+        if ($this->isSoftware($processor, $options)) {
+            return $this->renderSupplierPdf('documents.software-istruzioni', $this->softwareData($processor, $options));
+        }
+
         return $this->renderSupplierPdf('documents.istruzioni-responsabile', $this->supplierData($processor, $options) + [
             'subjects' => $options['subjects'] ?? 'Clienti e prospect, collaboratori, dipendenti e fornitori del Titolare',
             'dataCategories' => $options['data_categories'] ?? 'Dati anagrafici e di contatto, dati contrattuali e finanziari, documenti di identità; nessun dato particolare salvo diversa indicazione',

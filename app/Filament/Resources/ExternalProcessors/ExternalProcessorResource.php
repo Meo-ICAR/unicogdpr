@@ -51,10 +51,10 @@ class ExternalProcessorResource extends Resource
     public static function getRelations(): array
     {
         return [
+            DocumentsRelationManager::class,
             'audits' => AuditsRelationManager::class,
             'transferImpactAssessments' => TransferImpactAssessmentsRelationManager::class,
             'authorizedEmployees' => AuthorizedEmployeesRelationManager::class,
-            DocumentsRelationManager::class,
         ];
     }
 

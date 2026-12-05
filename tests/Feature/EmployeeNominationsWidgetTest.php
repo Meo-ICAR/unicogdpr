@@ -90,7 +90,7 @@ class EmployeeNominationsWidgetTest extends TestCase
         $this->assertSame(['Ok' => 1, 'Da inviare' => 1, 'Da firmare' => 1, 'Da predisporre' => 1], $badges->all());
 
         Livewire::test(EmployeeNominationsWidget::class)
-            ->assertSeeHtml('relation=1')
+            ->assertSeeHtml('relation=0')
             ->assertSeeHtml('gdpr=1');
     }
 
