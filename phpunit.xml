@@ -22,6 +22,8 @@
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
+        <!-- Viste compilate dei test fuori da storage/framework/views: lì i file creati da CLI non sarebbero modificabili da www-data (touch(): Utime failed) -->
+        <env name="VIEW_COMPILED_PATH" value="/var/www/html/unicogdpr/storage/framework/testing/views"/>
         <env name="CACHE_STORE" value="array"/>
         <env name="DB_CONNECTION" value="mysql"/>
         <env name="DB_DATABASE" value="unicogdpr_test"/>
