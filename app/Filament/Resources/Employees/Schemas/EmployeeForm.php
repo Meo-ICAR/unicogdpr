@@ -18,6 +18,7 @@ class EmployeeForm
         return $schema
             ->components([
                 Section::make('Dati Anagrafici e Contatti')
+                    ->columnSpanFull()
                     ->icon('heroicon-o-user')
                     ->columns(2)
                     ->schema([
@@ -48,6 +49,7 @@ class EmployeeForm
                     ]),
 
                 Section::make('Inquadramento Aziendale e Ruolo')
+                    ->columnSpanFull()
                     ->icon('heroicon-o-briefcase')
                     ->columns(2)
                     ->schema([

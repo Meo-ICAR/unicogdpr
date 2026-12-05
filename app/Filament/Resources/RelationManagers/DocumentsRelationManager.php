@@ -206,7 +206,9 @@ class DocumentsRelationManager extends RelationManager
                     ->label('Documento')
                     ->searchable()
                     ->sortable()
-                    ->default('Senza documento'),
+                    ->default('Senza documento')
+                    ->url(fn (Document $record): ?string => filled($record->document_url) ? $record->document_url : null)
+                    ->openUrlInNewTab(),
                 TextColumn::make('description')
                     ->label('Paragrafi di riferimento')
                     ->limit(60)
@@ -259,9 +261,15 @@ class DocumentsRelationManager extends RelationManager
                   //  ->visible(fn ($record) => $record?->is_monitored ?? false)
                     ->color(fn ($record) => $record?->expires_at?->isPast() ? 'danger' : 'gray')
                     ->weight(fn ($record) => $record?->expires_at?->isPast() ? 'bold' : 'normal'),
+                TextColumn::make('documentType.name')
+                    ->label('Tipo documento')
+                    ->badge()
+                    ->color('primary')
+                    ->sortable()
+                    ->placeholder('Non specificato'),
                 TextColumn::make('doctype')
                     ->sortable()
-                    ->label('Tipo documento')
+                    ->label('Categoria')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'modulo' => 'info',

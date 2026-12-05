@@ -118,6 +118,21 @@ class EmployeeNominationsWidgetTest extends TestCase
             ->assertSet('tipoDocumento', 20)
             ->assertSet('tableFilters.document_type_id.value', '20')
             ->assertCanSeeTableRecords([$nomination])
-            ->assertCanNotSeeTableRecords([$other]);
+            ->assertCanNotSeeTableRecords([$other])
+            ->assertTableColumnStateSet('documentType.name', 'Nomina Incaricato', $nomination);
+    }
+
+    public function test_document_name_links_to_the_document_url_when_present(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $company = Company::factory()->create();
+        Filament::setTenant($company);
+        $employee = $this->employee($company, 'Download');
+        $this->nomination($company, $employee, 'pending');
+        $document = Document::first();
+        $document->update(['document_url' => 'https://drive.google.com/file/d/abc/view']);
+
+        Livewire::test(DocumentsRelationManager::class, ['ownerRecord' => $employee, 'pageClass' => EditEmployee::class])
+            ->assertSeeHtml('href="https://drive.google.com/file/d/abc/view"');
     }
 }
