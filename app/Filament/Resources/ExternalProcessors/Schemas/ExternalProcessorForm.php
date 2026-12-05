@@ -20,6 +20,7 @@ class ExternalProcessorForm
 
                 // ── Sezione 1: Anagrafica ────────────────────────────────────────
                 Section::make('Anagrafica Responsabile Esterno (Art. 28 GDPR)')
+                    ->columnSpanFull()
                     ->icon('heroicon-o-building-office-2')
                     ->columns(2)
                     ->schema([
@@ -54,6 +55,7 @@ class ExternalProcessorForm
 
                 // ── Sezione 2: Contratto (DPA) ───────────────────────────────────
                 Section::make('Contratto di Trattamento Dati (DPA – Art. 28.3 GDPR)')
+                    ->columnSpanFull()
                     ->icon('heroicon-o-document-check')
                     ->columns(2)
                     ->schema([
@@ -87,6 +89,7 @@ class ExternalProcessorForm
 
                 // ── Sezione 3: Misure di Sicurezza (BelongsToMany) ───────────────
                 Section::make('Misure di Sicurezza Contrattualizzate (Art. 28.3.c)')
+                    ->columnSpanFull()
                     ->icon('heroicon-o-shield-check')
                     ->schema([
                         CheckboxList::make('privacySecurities')
@@ -99,6 +102,7 @@ class ExternalProcessorForm
 
                 // ── Sezione 4: Note ──────────────────────────────────────────────
                 Section::make('Note')
+                    ->columnSpanFull()
                     ->icon('heroicon-o-pencil-square')
                     ->collapsed()
                     ->schema([
@@ -108,6 +112,8 @@ class ExternalProcessorForm
                     ]),
 
                 Section::make('Gestione Sub-Responsabili (Catena di Fornitura)')
+
+                    ->columnSpanFull()
                     ->schema([
                         Toggle::make('general_authorization_granted')
                             ->label('Autorizzazione Generale Concessa')
