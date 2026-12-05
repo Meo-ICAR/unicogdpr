@@ -9,7 +9,7 @@
     <div class="doc-subtitle">Accordo sul trattamento dei dati (DPA) — Art. 28, par. 3 Reg. (UE) 2016/679</div>
 </div>
 <p>
-    <strong>TRA:</strong> <strong>{{ $company->name }}</strong>, con sede legale in {{ $company->address ?: $blank }}, C.F. e P.IVA {{ $company->vat_number ?: $blank }}, iscritta all'Elenco dei Mediatori Creditizi tenuto dall'OAM al n. {{ $blank }}, in persona del legale rappresentante pro tempore {{ $legalRepresentative ?: $blank }} (di seguito, il "Titolare")
+    <strong>TRA:</strong> <strong>{{ $company->name }}</strong>, con sede legale in {{ $company->address ?: $blank }}, C.F. e P.IVA {{ $company->vat_number ?: $blank }}, iscritta all'Elenco dei Mediatori Creditizi tenuto dall'OAM, in persona del legale rappresentante pro tempore {{ $legalRepresentative ?: $blank }} (di seguito, il "Titolare")
 </p>
 <p>
     <strong>E:</strong> <strong>{{ $processor->name }}</strong>, con sede legale in {{ $processor->address ?: $blank }}, C.F. e P.IVA {{ $processor->vat_number ?: $blank }}, in persona del legale rappresentante pro tempore {{ $blank }} (di seguito, il "Responsabile")
