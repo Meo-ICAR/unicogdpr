@@ -61,8 +61,8 @@
         <td>
             <strong>Esito verifica preventiva DPO — {{ $company->name }}</strong><br>
             Esito valutazione garanzie ex art. 28, par. 1 GDPR:<br>
-            &#9744; Idoneo &nbsp; &#9744; Idoneo con prescrizioni &nbsp; &#9744; Non idoneo<br>
-            Data: ____/____/________@include('documents._firma-titolare')<div class="signature-line">Firma DPO</div>
+            [&nbsp;&nbsp;] Idoneo &nbsp; [&nbsp;&nbsp;] Idoneo con prescrizioni &nbsp; [&nbsp;&nbsp;] Non idoneo<br>
+            Data: ____/____/________<br>@include('documents._firma-titolare')<div class="signature-line">Firma DPO</div>
         </td>
     </tr>
 </table>
