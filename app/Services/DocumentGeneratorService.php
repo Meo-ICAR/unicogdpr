@@ -92,6 +92,10 @@ class DocumentGeneratorService
             return $this->renderSupplierPdf('documents.software-nomina', $this->softwareData($processor, $options));
         }
 
+        if ($this->isCallCenter($processor, $options)) {
+            return $this->renderSupplierPdf('documents.call-center-nomina', $this->callCenterData($processor, $options));
+        }
+
         return Pdf::loadView('documents.nomina-responsabile-esterno', $data)
             ->setPaper('a4', 'portrait')
             ->setOption(['isHtml5ParserEnabled' => true, 'isRemoteEnabled' => true]);
@@ -123,6 +127,29 @@ class DocumentGeneratorService
     private function isSoftware(ExternalProcessor $processor, array $options): bool
     {
         return (bool) ($options['software'] ?? $processor->isSoftwareProvider());
+    }
+
+    /**
+     * Un fornitore è un call center (telemarketing, presa appuntamenti) se la descrizione del servizio lo dice; `call_center` nelle opzioni forza la scelta.
+     *
+     * @param  array<string, mixed>  $options
+     */
+    private function isCallCenter(ExternalProcessor $processor, array $options): bool
+    {
+        return (bool) ($options['call_center'] ?? preg_match('/call[ -]?center|telemarketing|teleselling/i', (string) $processor->processing_description));
+    }
+
+    /**
+     * Dati del pacchetto call center: riferimento del contratto.
+     *
+     * @param  array<string, mixed>  $options
+     * @return array<string, mixed>
+     */
+    private function callCenterData(ExternalProcessor $processor, array $options): array
+    {
+        return $this->supplierData($processor, $options) + [
+            'contractRef' => $processor->contract_date ? 'Contratto di Appalto del '.$processor->contract_date->format('d/m/Y') : 'Contratto di Appalto del ________________',
+        ];
     }
 
     /**
@@ -162,6 +189,10 @@ class DocumentGeneratorService
     {
         if ($this->isSoftware($processor, $options)) {
             return $this->renderSupplierPdf('documents.software-questionario', $this->softwareData($processor, $options));
+        }
+
+        if ($this->isCallCenter($processor, $options)) {
+            return $this->renderSupplierPdf('documents.call-center-questionario', $this->callCenterData($processor, $options));
         }
 
         $sections = [
@@ -223,6 +254,10 @@ class DocumentGeneratorService
     {
         if ($this->isSoftware($processor, $options)) {
             return $this->renderSupplierPdf('documents.software-istruzioni', $this->softwareData($processor, $options));
+        }
+
+        if ($this->isCallCenter($processor, $options)) {
+            return $this->renderSupplierPdf('documents.call-center-istruzioni', $this->callCenterData($processor, $options));
         }
 
         return $this->renderSupplierPdf('documents.istruzioni-responsabile', $this->supplierData($processor, $options) + [
