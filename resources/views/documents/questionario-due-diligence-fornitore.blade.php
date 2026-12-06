@@ -10,6 +10,7 @@
 <p>
     <strong>Titolare:</strong> {{ $company->name }}, P.IVA {{ $company->vat_number ?? 'N/D' }}@if($company->address), sede in {{ $company->address }}@endif<br>
     <strong>Fornitore:</strong> {{ $processor->name }}, P.IVA/C.F. {{ $processor->vat_number ?? 'N/D' }}@if($processor->address), sede in {{ $processor->address }}@endif<br>
+    @if($processor->eu_representative)<strong>Rappresentante nell'Unione (art. 27 GDPR):</strong> {{ $processor->eu_representative }}<br>@endif
     <strong>Servizio:</strong> {{ $processor->processing_description ?? 'N/D' }}<br>
     <strong>Data:</strong> {{ $date->format('d/m/Y') }}
 </p>

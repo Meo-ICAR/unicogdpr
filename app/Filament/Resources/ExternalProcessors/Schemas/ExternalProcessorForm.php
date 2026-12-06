@@ -50,6 +50,11 @@ class ExternalProcessorForm
                         TextInput::make('legal_representative')
                             ->label('Legale rappresentante del Responsabile')
                             ->maxLength(255),
+                        Textarea::make('eu_representative')
+                            ->label('Rappresentante nell\'Unione Europea (Art. 27 GDPR)')
+                            ->helperText('Solo per fornitori stabiliti fuori dall\'Unione: denominazione, sede, numero di registro e legale rappresentante.')
+                            ->rows(3)
+                            ->columnSpanFull(),
                         TextInput::make('dpo_contact')
                             ->label('Contatto DPO del Responsabile')
                             ->maxLength(255)

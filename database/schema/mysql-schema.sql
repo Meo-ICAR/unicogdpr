@@ -1084,6 +1084,8 @@ CREATE TABLE `external_processors` (
   `pec` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `phone` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `dpo_contact` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `legal_representative` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `eu_representative` text COLLATE utf8mb4_unicode_ci,
   `processing_description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `contract_date` date DEFAULT NULL,
   `has_dpa_signed` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'Indica la sottoscrizione del DPA ex Art. 28',
@@ -1369,7 +1371,7 @@ DROP TABLE IF EXISTS `media`;
 CREATE TABLE `media` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
   `model_type` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `model_id` bigint unsigned NOT NULL,
+  `model_id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
   `uuid` char(36) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `collection_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
@@ -2035,3 +2037,6 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (81,'2026_12_03_183
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (82,'2026_12_03_190500_add_supplier_privacy_document_types',31);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (83,'2026_12_03_191014_add_transfer_and_critical_flags_to_external_processors_table',32);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (84,'2026_12_03_193448_add_training_provider_flag_to_external_processors_table',33);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (85,'2026_12_04_120630_media_model_id_to_string',34);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (86,'2026_12_05_100000_add_legal_representative_to_external_processors_table',35);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (87,'2026_12_06_200238_add_eu_representative_to_external_processors_table',36);

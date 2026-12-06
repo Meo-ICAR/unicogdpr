@@ -29,6 +29,7 @@ class ExternalProcessor extends Model implements HasMedia
         'pec',
         'phone',
         'legal_representative',   // Legale rappresentante del Responsabile (per atti di nomina)
+        'eu_representative',      // Rappresentante nell'Unione ex art. 27 GDPR (fornitori extra-UE)
         'dpo_contact',            // Email o riferimento del DPO del responsabile
         'processing_description', // Descrizione del trattamento affidato (es. Hosting dati, Buste Paga)
         'contract_date',          // Data di firma dell'accordo DPA (Data Processing Agreement)
