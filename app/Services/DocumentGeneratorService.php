@@ -214,6 +214,10 @@ class DocumentGeneratorService
      */
     private function legalRepresentativeName(Company $company): ?string
     {
+        if (filled($company->property_name)) {
+            return $company->property_name;
+        }
+
         return Employee::query()
             ->where('company_id', $company->id)
             ->whereJsonContains('employee_roles', 'amministratore delegato')
@@ -277,17 +281,22 @@ class DocumentGeneratorService
     /**
      * Lettera di autorizzazione ai sub-responsabili (art. 28 par. 2).
      *
-     * @param  array{date?: string, legal_representative?: string, general?: bool}  $options
+     * @param  array{date?: string, legal_representative?: string, general?: bool, sub_processors?: list<array{name: string, service: string, location: string, guarantee?: string}>}  $options
      */
     public function generateAutorizzazioneSubResponsabili(ExternalProcessor $processor, array $options = []): DomPdfWrapper
     {
         if ($this->isSoftware($processor, $options)) {
-            return $this->renderSupplierPdf('documents.software-subresponsabili', $this->softwareData($processor, $options));
+            return $this->renderSupplierPdf('documents.software-subresponsabili', $this->softwareData($processor, $options) + [
+                'subProcessors' => $options['sub_processors'] ?? [],
+            ]);
         }
 
         $general = $options['general'] ?? (bool) $processor->general_authorization_granted;
 
-        return $this->renderSupplierPdf('documents.autorizzazione-subresponsabili', $this->supplierData($processor, $options) + ['general' => $general]);
+        return $this->renderSupplierPdf('documents.autorizzazione-subresponsabili', $this->supplierData($processor, $options) + [
+            'general' => $general,
+            'subProcessors' => $options['sub_processors'] ?? [],
+        ]);
     }
 
     /**

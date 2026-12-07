@@ -17,12 +17,21 @@
         <th style="border:1px solid #999; padding:4px; text-align:left;">Ubicazione Server / Sede Elaborazione</th>
         <th style="border:1px solid #999; padding:4px; text-align:left;">Garanzia Trasferimento Extra-SEE (se applicabile)</th>
     </tr>
+    @forelse(($subProcessors ?? []) as $sub)
+    <tr>
+        <td style="border:1px solid #999; padding:4px;">{{ $sub['name'] }}</td>
+        <td style="border:1px solid #999; padding:4px;">{{ $sub['service'] }}</td>
+        <td style="border:1px solid #999; padding:4px;">{{ $sub['location'] }}</td>
+        <td style="border:1px solid #999; padding:4px;">{{ $sub['guarantee'] ?? 'N/A' }}</td>
+    </tr>
+    @empty
     <tr>
         <td style="border:1px solid #999; padding:4px; color:#6b7280;"><em>Es. Amazon Web Services EMEA SARL</em></td>
         <td style="border:1px solid #999; padding:4px; color:#6b7280;"><em>Es. Hosting cloud e storage</em></td>
         <td style="border:1px solid #999; padding:4px; color:#6b7280;"><em>Es. Francoforte / Milano (UE)</em></td>
         <td style="border:1px solid #999; padding:4px; color:#6b7280;"><em>N/A - Dati in UE / EU-US DPF</em></td>
     </tr>
+    @endforelse
     @foreach(range(1, 5) as $row)
     <tr><td style="border:1px solid #999; padding:10px;">&nbsp;</td><td style="border:1px solid #999;">&nbsp;</td><td style="border:1px solid #999;">&nbsp;</td><td style="border:1px solid #999;">&nbsp;</td></tr>
     @endforeach

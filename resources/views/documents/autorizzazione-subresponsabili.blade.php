@@ -18,7 +18,10 @@
 <h2>1. Sub-responsabili</h2>
 <table style="width:100%; border-collapse:collapse;">
     <tr><th style="border:1px solid #999; padding:4px;">Sub-responsabile</th><th style="border:1px solid #999; padding:4px;">Servizio / trattamento</th><th style="border:1px solid #999; padding:4px;">Sede dei dati</th></tr>
-    @foreach(range(1, 4) as $row)
+    @foreach(($subProcessors ?? []) as $sub)
+    <tr><td style="border:1px solid #999; padding:6px;">{{ $sub['name'] }}</td><td style="border:1px solid #999; padding:6px;">{{ $sub['service'] }}</td><td style="border:1px solid #999; padding:6px;">{{ $sub['location'] }}</td></tr>
+    @endforeach
+    @foreach(range(1, max(0, 4 - count($subProcessors ?? []))) as $row)
     <tr><td style="border:1px solid #999; padding:10px;">&nbsp;</td><td style="border:1px solid #999;">&nbsp;</td><td style="border:1px solid #999;">&nbsp;</td></tr>
     @endforeach
 </table>

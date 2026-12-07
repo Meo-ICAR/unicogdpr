@@ -79,4 +79,21 @@ class OamCollaboratorDocumentsTest extends TestCase
         $this->assertStringStartsWith('%PDF', app(DocumentGeneratorService::class)->generateNominaIncaricato($employee)->output());
         $this->assertContains('documents.nomina-incaricato-istruttoria-agente', $used);
     }
+
+    public function test_sub_processors_are_listed_in_the_authorization(): void
+    {
+        $company = Company::factory()->create();
+        $processor = ExternalProcessor::create(['company_id' => $company->id, 'name' => 'Ancora Test Srl']);
+
+        $html = view('documents.autorizzazione-subresponsabili', [
+            'company' => $company,
+            'processor' => $processor,
+            'date' => now(),
+            'legalRepresentative' => null,
+            'general' => true,
+            'subProcessors' => [['name' => 'Hassisto S.r.l.', 'service' => 'Suite UnicoCompliance', 'location' => 'SEE']],
+        ])->render();
+
+        $this->assertStringContainsString('Hassisto S.r.l.', $html);
+    }
 }
