@@ -64,7 +64,11 @@ class DocumentGeneratorService
             'roleProfiles' => NominaRoleProfiles::for($employee->employee_roles),
         ];
 
-        $view = $this->isIstruttoria($employee, $options) ? 'documents.nomina-incaricato-istruttoria' : 'documents.nomina-incaricato';
+        $view = match (true) {
+            $this->isIstruttoria($employee, $options) && $this->isOamAgent($employee, $options) => 'documents.nomina-incaricato-istruttoria-agente',
+            $this->isIstruttoria($employee, $options) => 'documents.nomina-incaricato-istruttoria',
+            default => 'documents.nomina-incaricato',
+        };
         $data['legalRepresentative'] = $options['legal_representative'] ?? $this->legalRepresentativeName($company);
 
         return Pdf::loadView($view, $data)
@@ -154,6 +158,16 @@ class DocumentGeneratorService
     private function isIstruttoria(Employee $employee, array $options): bool
     {
         return (bool) ($options['istruttoria'] ?? collect($employee->employee_roles)->contains(fn (string $role): bool => in_array($role, ['istruttore', 'back office quinto e tfs', 'coordinatore back office'], true)));
+    }
+
+    /**
+     * Un dipendente con codice o data di iscrizione OAM è anche agente: riceve il profilo misto; `oam_agent` nelle opzioni forza la scelta.
+     *
+     * @param  array<string, mixed>  $options
+     */
+    private function isOamAgent(Employee $employee, array $options): bool
+    {
+        return (bool) ($options['oam_agent'] ?? (filled($employee->oam_code) || $employee->oam_at !== null));
     }
 
     /**
