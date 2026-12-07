@@ -18,6 +18,7 @@ use App\Services\SuiteImport\ImportReport;
 use App\Services\SuiteImport\RoleImporter;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
 use Tests\Support\SuiteFixtures;
@@ -50,6 +51,30 @@ class SuiteImportCommandTest extends TestCase
         $this->suiteInsert('fornitoris', ['company_id' => $this->suiteCompanyId, 'name' => 'Agenzia Alfa', 'piva' => '01234567890', 'is_active' => 1]);
         $this->suiteInsert('clientis', ['company_id' => $this->suiteCompanyId, 'name' => 'Banca Beta', 'piva' => '09876543210', 'is_active' => 1]);
         $this->suiteInsert('employee_types', ['name' => 'ruolo suite nuovo']);
+    }
+
+    public function test_agents_and_mandators_are_read_from_the_unicooam_api_when_configured(): void
+    {
+        config(['suite_import.organigramma_api.url' => 'https://oam.test/api/organigramma', 'suite_import.organigramma_api.key' => 'k']);
+
+        Http::fake([
+            'oam.test/api/agenti*' => Http::response(['agenti' => [
+                ['id' => 1, 'nominativo' => 'Rossi Mario', 'partita_iva' => '12345678903', 'codice_fiscale' => null, 'email' => 'm@example.test', 'pec' => null, 'telefono' => null, 'indirizzo' => 'Via Roma 1', 'cap' => '00100', 'comune' => 'Roma', 'provincia' => 'RM', 'data_contratto' => null, 'attivo' => true, 'dipendente' => false],
+                ['id' => 2, 'nominativo' => 'Ex Agente', 'partita_iva' => '22222222222', 'attivo' => false, 'dipendente' => false],
+                ['id' => 3, 'nominativo' => 'Agente Dipendente', 'partita_iva' => '33333333333', 'attivo' => true, 'dipendente' => true],
+            ]]),
+            'oam.test/api/mandatari*' => Http::response(['mandatari' => [
+                ['id' => 7, 'denominazione' => 'Banca Beta', 'partita_iva' => '09876543210', 'email_dpo' => 'dpo@beta.test', 'attivo' => true, 'stato' => 'ATTIVO', 'fittizio' => false],
+                ['id' => 8, 'denominazione' => 'Banca Scaduta', 'partita_iva' => '11111111111', 'attivo' => true, 'stato' => 'SCADUTO', 'fittizio' => false],
+            ]]),
+        ]);
+
+        $this->artisan('suite:import', ['--only' => ['agenti', 'banche']])->assertExitCode(0);
+
+        $this->assertSame(['Rossi Mario'], ExternalProcessor::query()->where('is_active', true)->pluck('name')->all());
+        $this->assertSame('Via Roma 1 00100 Roma RM', ExternalProcessor::query()->value('address'));
+        $this->assertSame(['Banca Beta'], ClientController::query()->where('is_active', true)->pluck('name')->all());
+        $this->assertSame('dpo@beta.test', ClientController::query()->where('name', 'Banca Beta')->value('dpo_contact'));
     }
 
     public function test_runs_all_areas_and_prints_summary(): void

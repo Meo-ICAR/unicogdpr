@@ -33,6 +33,9 @@ class ImportSuite extends Command
     private const AREA_BANKS = 'banche';
 
     /** @var list<string> */
+    /** Aree che, con l'API di unicooam configurata, si leggono da lì invece che dal database della suite. */
+    private const API_AREAS = [self::AREA_EMPLOYEES, self::AREA_AGENTS, self::AREA_BANKS];
+
     private const AREAS = [self::AREA_ROLES, self::AREA_EMPLOYEES, self::AREA_AGENTS, self::AREA_BANKS];
 
     /**
@@ -81,7 +84,7 @@ class ImportSuite extends Command
 
                 try {
                     $useApi = filled(config('suite_import.organigramma_api.url'));
-                    $needsSuiteDatabase = array_diff($companyAreas, $useApi ? [self::AREA_EMPLOYEES] : []) !== [];
+                    $needsSuiteDatabase = array_diff($companyAreas, $useApi ? self::API_AREAS : []) !== [];
                     $local = $needsSuiteDatabase ? null : $resolver->resolveLocal($vatNumber);
                     $companies = $needsSuiteDatabase ? $resolver->resolve($vatNumber) : ['local' => $local, 'suite' => null];
 
@@ -90,8 +93,8 @@ class ImportSuite extends Command
                         $results[] = [
                             'area' => $area,
                             'company' => (string) $companies['local']->id,
-                            'report' => $useApi && $area === self::AREA_EMPLOYEES
-                                ? $this->importEmployeesFromApi($companies['local'], $vatNumber)
+                            'report' => $useApi && in_array($area, self::API_AREAS, true)
+                                ? $this->importFromApi($area, $companies['local'], $vatNumber)
                                 : $this->importerFor($area)->import($companies['local'], $companies['suite']),
                         ];
                     }
@@ -114,26 +117,36 @@ class ImportSuite extends Command
     }
 
     /**
-     * Organigramma dall'API di unicooam: nessuna lettura del database della suite.
+     * Organigramma, agenti e mandatari dalle API di unicooam: nessuna lettura del database della suite.
      */
-    private function importEmployeesFromApi(Company $local, string $vatNumber): ImportReport
+    private function importFromApi(string $area, Company $local, string $vatNumber): ImportReport
     {
+        [$path, $key] = match ($area) {
+            self::AREA_EMPLOYEES => ['organigramma', 'persone'],
+            self::AREA_AGENTS => ['agenti', 'agenti'],
+            default => ['mandatari', 'mandatari'],
+        };
+
         $response = Http::withHeaders(['X-Api-Key' => (string) config('suite_import.organigramma_api.key')])
             ->acceptJson()
             ->timeout((int) config('suite_import.organigramma_api.timeout', 30))
-            ->get((string) config('suite_import.organigramma_api.url'), ['partita_iva' => $vatNumber]);
+            ->get(str_replace('/organigramma', '/'.$path, (string) config('suite_import.organigramma_api.url')), ['partita_iva' => $vatNumber]);
 
         if (! $response->successful()) {
-            throw new RuntimeException("API organigramma non disponibile (HTTP {$response->status()}).");
+            throw new RuntimeException("API {$path} non disponibile (HTTP {$response->status()}).");
         }
 
-        $persone = $response->json('persone');
+        $rows = $response->json($key);
 
-        if (! is_array($persone)) {
-            throw new RuntimeException("Risposta dell'API organigramma non valida.");
+        if (! is_array($rows)) {
+            throw new RuntimeException("Risposta dell'API {$path} non valida.");
         }
 
-        return app(EmployeeImporter::class)->importFromApi($local, array_values($persone));
+        return match ($area) {
+            self::AREA_EMPLOYEES => app(EmployeeImporter::class)->importFromApi($local, array_values($rows)),
+            self::AREA_AGENTS => app(ExternalProcessorImporter::class)->importFromApi($local, array_values($rows)),
+            default => app(ClientControllerImporter::class)->importFromApi($local, array_values($rows)),
+        };
     }
 
     /**

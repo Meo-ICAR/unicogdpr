@@ -64,7 +64,10 @@ class DocumentGeneratorService
             'roleProfiles' => NominaRoleProfiles::for($employee->employee_roles),
         ];
 
-        return Pdf::loadView('documents.nomina-incaricato', $data)
+        $view = $this->isIstruttoria($employee, $options) ? 'documents.nomina-incaricato-istruttoria' : 'documents.nomina-incaricato';
+        $data['legalRepresentative'] = $options['legal_representative'] ?? $this->legalRepresentativeName($company);
+
+        return Pdf::loadView($view, $data)
             ->setPaper('a4', 'portrait')
             ->setOption(['isHtml5ParserEnabled' => true, 'isRemoteEnabled' => true]);
     }
@@ -94,6 +97,10 @@ class DocumentGeneratorService
 
         if ($this->isCallCenter($processor, $options)) {
             return $this->renderSupplierPdf('documents.call-center-nomina', $this->callCenterData($processor, $options));
+        }
+
+        if ($this->isOamCollaborator($processor, $options)) {
+            return $this->renderSupplierPdf('documents.oam-collaboratore-nomina', $this->supplierData($processor, $options));
         }
 
         return Pdf::loadView('documents.nomina-responsabile-esterno', $data)
@@ -137,6 +144,26 @@ class DocumentGeneratorService
     private function isCallCenter(ExternalProcessor $processor, array $options): bool
     {
         return (bool) ($options['call_center'] ?? preg_match('/call[ -]?center|telemarketing|teleselling/i', (string) $processor->processing_description));
+    }
+
+    /**
+     * Un dipendente con ruolo di istruttore (o di back office) riceve la designazione per l'Area Back-Office; `istruttoria` nelle opzioni forza la scelta.
+     *
+     * @param  array<string, mixed>  $options
+     */
+    private function isIstruttoria(Employee $employee, array $options): bool
+    {
+        return (bool) ($options['istruttoria'] ?? collect($employee->employee_roles)->contains(fn (string $role): bool => in_array($role, ['istruttore', 'back office quinto e tfs', 'coordinatore back office'], true)));
+    }
+
+    /**
+     * Un fornitore è un collaboratore della rete OAM (agente in attività finanziaria) se la descrizione del servizio lo dice; `oam_collaborator` nelle opzioni forza la scelta.
+     *
+     * @param  array<string, mixed>  $options
+     */
+    private function isOamCollaborator(ExternalProcessor $processor, array $options): bool
+    {
+        return (bool) ($options['oam_collaborator'] ?? preg_match('/collaborator[ei]\s+(della\s+)?(rete\s+)?OAM|agent[ei]\s+(in\s+attivit[àa]\s+finanziaria|OAM)|rete\s+OAM/iu', (string) $processor->processing_description));
     }
 
     /**
@@ -193,6 +220,10 @@ class DocumentGeneratorService
 
         if ($this->isCallCenter($processor, $options)) {
             return $this->renderSupplierPdf('documents.call-center-questionario', $this->callCenterData($processor, $options));
+        }
+
+        if ($this->isOamCollaborator($processor, $options)) {
+            return $this->renderSupplierPdf('documents.oam-collaboratore-questionario', $this->supplierData($processor, $options));
         }
 
         $sections = [
@@ -258,6 +289,10 @@ class DocumentGeneratorService
 
         if ($this->isCallCenter($processor, $options)) {
             return $this->renderSupplierPdf('documents.call-center-istruzioni', $this->callCenterData($processor, $options));
+        }
+
+        if ($this->isOamCollaborator($processor, $options)) {
+            return $this->renderSupplierPdf('documents.oam-collaboratore-istruzioni', $this->supplierData($processor, $options));
         }
 
         return $this->renderSupplierPdf('documents.istruzioni-responsabile', $this->supplierData($processor, $options) + [

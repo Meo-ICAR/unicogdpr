@@ -18,8 +18,8 @@ return [
     | API organigramma di unicooam
     |--------------------------------------------------------------------------
     |
-    | Se `url` e' valorizzato, l'area «organigramma» di suite:import legge le
-    | persone da GET /api/organigramma (intestazione X-Api-Key) invece che dal
+    | Se `url` e' valorizzato, le aree organigramma, agenti e banche di suite:import leggono le
+    | persone da GET /api/organigramma, gli agenti da /api/agenti e i mandatari da /api/mandatari (intestazione X-Api-Key) invece che dal
     | database della suite. La chiave sta solo nel .env.
     |
     */

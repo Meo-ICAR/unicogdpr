@@ -1,0 +1,62 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Company;
+use App\Models\Employee;
+use App\Models\ExternalProcessor;
+use App\Services\DocumentGeneratorService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\View;
+use Tests\TestCase;
+
+class OamCollaboratorDocumentsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_oam_collaborator_gets_oam_templates(): void
+    {
+        $company = Company::factory()->create(['name' => 'Races Test Srl']);
+        $processor = ExternalProcessor::create([
+            'company_id' => $company->id,
+            'name' => 'Mario Rossi (agente)',
+            'processing_description' => 'Collaboratore della rete OAM: promozione e collocamento finanziamenti',
+        ]);
+
+        $used = [];
+        View::composer('documents.*', function ($view) use (&$used): void {
+            $used[] = $view->name();
+        });
+
+        $generator = app(DocumentGeneratorService::class);
+
+        foreach (['generateNominaResponsabileEsterno', 'generateIstruzioniResponsabile', 'generateQuestionarioDueDiligence'] as $method) {
+            $this->assertStringStartsWith('%PDF', $generator->{$method}($processor)->output());
+        }
+
+        $this->assertContains('documents.oam-collaboratore-nomina', $used);
+        $this->assertContains('documents.oam-collaboratore-istruzioni', $used);
+        $this->assertContains('documents.oam-collaboratore-questionario', $used);
+    }
+
+    public function test_istruttore_gets_back_office_designation(): void
+    {
+        $company = Company::factory()->create();
+        $employee = Employee::create([
+            'company_id' => $company->id,
+            'first_name' => 'Anna',
+            'last_name' => 'Verdi',
+            'employee_roles' => ['istruttore'],
+        ]);
+
+        $used = [];
+        View::composer('documents.*', function ($view) use (&$used): void {
+            $used[] = $view->name();
+        });
+
+        $pdf = app(DocumentGeneratorService::class)->generateNominaIncaricato($employee);
+
+        $this->assertStringStartsWith('%PDF', $pdf->output());
+        $this->assertContains('documents.nomina-incaricato-istruttoria', $used);
+    }
+}

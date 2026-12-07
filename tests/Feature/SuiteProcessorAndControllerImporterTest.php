@@ -64,6 +64,18 @@ class SuiteProcessorAndControllerImporterTest extends TestCase
         ], $overrides));
     }
 
+    public function test_import_agents_skips_inactive_and_employees_and_describes_oam_collaborators(): void
+    {
+        $this->suiteAgent(['name' => 'Agente Attivo', 'piva' => '11111111111']);
+        $this->suiteAgent(['name' => 'Ex Agente', 'piva' => '22222222222', 'is_active' => 0]);
+        $this->suiteAgent(['name' => 'Agente Dipendente', 'piva' => '33333333333', 'isdipendente' => 1]);
+
+        $this->importAgents();
+
+        $this->assertSame(['Agente Attivo'], ExternalProcessor::where('company_id', $this->local->id)->pluck('name')->all());
+        $this->assertStringContainsString('rete OAM', (string) ExternalProcessor::where('vat_number', '11111111111')->value('processing_description'));
+    }
+
     private function importAgents(): ImportReport
     {
         return (new ExternalProcessorImporter)->import($this->local, $this->suite);
