@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Branch;
 use App\Models\Company;
 use App\Models\Employee;
 use App\Models\ExternalProcessor;
@@ -99,23 +100,43 @@ class OamCollaboratorDocumentsTest extends TestCase
         $this->assertContains('documents.nomina-incaricato-istruttoria-agente', $used);
     }
 
-    public function test_missing_tax_codes_are_omitted_instead_of_left_blank(): void
+    public function test_istruttoria_nomination_shows_the_assigned_branch(): void
     {
         $company = Company::factory()->create();
+        $branch = Branch::create(['company_id' => $company->id, 'name' => 'Sede di Pescara', 'branchable_type' => 'company', 'branchable_id' => $company->id]);
+        $employee = Employee::create(['company_id' => $company->id, 'branch_id' => $branch->id, 'first_name' => 'Anna', 'last_name' => 'Rossi', 'employee_roles' => ['istruttore']]);
+
+        $html = $this->renderedHtml(fn () => app(DocumentGeneratorService::class)->generateNominaIncaricato($employee));
+
+        $this->assertStringContainsString('Sede di Pescara', $html);
+    }
+
+    public function test_missing_supplier_tax_codes_are_omitted_and_employee_tax_code_is_never_printed(): void
+    {
+        $company = Company::factory()->create(['vat_number' => '12345678901']);
         $processor = ExternalProcessor::create(['company_id' => $company->id, 'name' => 'Studio Senza Partita Iva', 'address' => 'Via Roma 1, Como']);
-        $employee = Employee::create(['company_id' => $company->id, 'first_name' => 'Anna', 'last_name' => 'Rossi', 'employee_roles' => ['istruttore', 'commerciale']]);
-
+        $employee = Employee::create(['company_id' => $company->id, 'first_name' => 'Anna', 'last_name' => 'Rossi', 'tax_code' => 'RSSNNA80A41F839X', 'employee_roles' => ['istruttore', 'commerciale']]);
         $generator = app(DocumentGeneratorService::class);
-        $nomina = $generator->generateNominaResponsabileEsterno($processor, ['software' => true]);
-        $nomina->output();
-        $html = $nomina->getDomPDF()->outputHtml();
-        $incarico = $generator->generateNominaIncaricato($employee);
-        $incarico->output();
-        $agente = $incarico->getDomPDF()->outputHtml();
 
-        $this->assertStringContainsString('Studio Senza Partita Iva', $html);
-        $this->assertStringNotContainsString('C.F. e P.IVA', $html);
-        $this->assertStringNotContainsString('C.F.:', $agente);
+        $nomina = $this->renderedHtml(fn () => $generator->generateNominaResponsabileEsterno($processor, ['software' => true]));
+        $agente = $this->renderedHtml(fn () => $generator->generateNominaIncaricato($employee));
+
+        $this->assertStringContainsString('Studio Senza Partita Iva', $nomina);
+        $this->assertStringContainsString('sede legale in Via Roma 1, Como, in persona', $nomina);
+        $this->assertStringContainsString('Anna Rossi', $agente);
+        $this->assertStringNotContainsString('RSSNNA80A41F839X', $agente);
+    }
+
+    private function renderedHtml(callable $generate): string
+    {
+        $captured = null;
+        View::composer('documents.*', function ($view) use (&$captured): void {
+            $captured ??= ['name' => $view->name(), 'data' => $view->getData()];
+        });
+
+        $generate()->output();
+
+        return view($captured['name'], $captured['data'])->render();
     }
 
     public function test_sub_processors_are_listed_in_the_authorization(): void

@@ -13,11 +13,6 @@ class NominaRoleProfiles
      * @var array<string, array{titolo: string, ambito: string, istruzioni: string}>
      */
     private const PROFILES = [
-        'dipendente' => [
-            'titolo' => 'Dipendente',
-            'ambito' => 'dati anagrafici e di contatto di clienti e prospect necessari alle mansioni assegnate, tramite gestionale, CRM e posta aziendale.',
-            'istruzioni' => 'Accedere solo alle pratiche assegnate; non estrarre elenchi di clienti.',
-        ],
         'istruttore' => [
             'titolo' => 'Istruttore pratiche',
             'ambito' => 'dati anagrafici, reddituali, documenti di identità e dati finanziari dei richiedenti finanziamento contenuti nelle pratiche istruite.',

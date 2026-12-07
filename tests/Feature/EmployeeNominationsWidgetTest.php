@@ -43,6 +43,25 @@ class EmployeeNominationsWidgetTest extends TestCase
         ]);
     }
 
+    public function test_external_people_are_listed_only_when_they_already_have_a_nomination(): void
+    {
+        ini_set('memory_limit', '512M');
+        $this->actingAs(User::factory()->create());
+        $company = Company::factory()->create();
+        Filament::setTenant($company);
+
+        $internal = $this->employee($company, 'Interno');
+        $externalWithout = $this->employee($company, 'EsternoSenza');
+        $externalWithout->update(['is_external' => true]);
+        $externalWith = $this->employee($company, 'EsternoCon');
+        $externalWith->update(['is_external' => true]);
+        $this->nomination($company, $externalWith, 'pending');
+
+        Livewire::test(EmployeeNominationsWidget::class)
+            ->assertCanSeeTableRecords([$internal, $externalWith])
+            ->assertCanNotSeeTableRecords([$externalWithout]);
+    }
+
     public function test_widget_lists_active_employees_of_selected_company_with_nomination_state(): void
     {
         ini_set('memory_limit', '512M');

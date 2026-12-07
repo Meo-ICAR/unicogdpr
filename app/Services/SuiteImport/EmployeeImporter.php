@@ -294,7 +294,7 @@ class EmployeeImporter
         foreach ((array) ($row['ruoli'] ?? []) as $role) {
             $name = is_array($role) ? trim((string) ($role['nome'] ?? '')) : '';
 
-            if ($name !== '') {
+            if ($name !== '' && mb_strtolower($name) !== 'dipendente') {
                 $roles[] = $name;
             }
         }
@@ -310,7 +310,6 @@ class EmployeeImporter
                 'last_name' => $lastName,
                 'email' => $this->firstFilled($row['email'] ?? null),
                 'phone' => $this->firstFilled($row['telefono'] ?? null),
-                'tax_code' => $this->firstFilled($row['codice_fiscale'] ?? null),
                 'oam_code' => $this->firstFilled($oam['codice'] ?? null),
                 'oam_name' => $this->firstFilled($oam['nome'] ?? null),
                 'oam_at' => $this->dateOrNull($oam['data_iscrizione'] ?? null),

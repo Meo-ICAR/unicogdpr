@@ -3,9 +3,11 @@
 namespace App\Filament\Resources\Employees\Schemas;
 
 use App\Enums\SmartWorkingMode;
+use App\Models\EmployeeType;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -58,6 +60,11 @@ class EmployeeForm
                             ->relationship('employeeType', 'name')
                             ->searchable()
                             ->preload(),
+                        TagsInput::make('employee_roles')
+                            ->label('Ruoli')
+                            ->helperText('Determinano il modello di nomina e le istruzioni (es. istruttore, commerciale, dipendente).')
+                            ->suggestions(fn (): array => EmployeeType::query()->orderBy('name')->pluck('name')->filter()->values()->all())
+                            ->columnSpanFull(),
                         Select::make('branch_id')
                             ->label('Sede')
                             ->relationship(

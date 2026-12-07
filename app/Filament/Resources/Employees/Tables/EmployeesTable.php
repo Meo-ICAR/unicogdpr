@@ -16,6 +16,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 
 class EmployeesTable
@@ -36,6 +37,11 @@ class EmployeesTable
                     ->searchable()
                     ->sortable()
                     ->weight('bold'),
+                TextColumn::make('employee_roles')
+                    ->label('Ruoli')
+                    ->badge()
+                    ->color('primary')
+                    ->searchable(query: fn (Builder $query, string $search): Builder => $query->where('employee_roles', 'like', "%{$search}%")),
                 TextColumn::make('email')
                     ->label('Email')
                     ->searchable()

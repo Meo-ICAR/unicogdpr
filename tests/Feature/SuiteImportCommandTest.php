@@ -77,23 +77,23 @@ class SuiteImportCommandTest extends TestCase
         $this->assertSame('dpo@beta.test', ClientController::query()->where('name', 'Banca Beta')->value('dpo_contact'));
     }
 
-    public function test_organigramma_api_imports_tax_code_and_oam_registration(): void
+    public function test_organigramma_api_imports_oam_registration(): void
     {
         config(['suite_import.organigramma_api.url' => 'https://oam.test/api/organigramma', 'suite_import.organigramma_api.key' => 'k']);
 
         Http::fake([
             'oam.test/api/organigramma*' => Http::response(['persone' => [
-                ['id' => 6, 'nominativo' => 'Gertrude Malpeli', 'nome' => 'Gertrude', 'cognome' => 'Malpeli', 'email' => 'g@example.test', 'codice_fiscale' => 'MLPGTR74T59H501U',
+                ['id' => 6, 'nominativo' => 'Gertrude Malpeli', 'nome' => 'Gertrude', 'cognome' => 'Malpeli', 'email' => 'g@example.test',
                     'oam' => ['codice' => 'A12345', 'nome' => 'OAM', 'data_iscrizione' => '2024-03-01', 'data_cancellazione' => null],
-                    'ruoli' => [['nome' => 'istruttore']], 'esterno' => false, 'attivo' => true, 'eliminato' => false],
+                    'ruoli' => [['nome' => 'dipendente'], ['nome' => 'istruttore']], 'esterno' => false, 'attivo' => true, 'eliminato' => false],
             ]]),
         ]);
 
         $this->artisan('suite:import', ['--only' => ['organigramma']])->assertExitCode(0);
 
         $employee = Employee::query()->where('last_name', 'Malpeli')->first();
-        $this->assertSame('MLPGTR74T59H501U', $employee->tax_code);
         $this->assertSame('A12345', $employee->oam_code);
+        $this->assertSame(['istruttore'], $employee->employee_roles);
         $this->assertSame('2024-03-01', $employee->oam_at->toDateString());
     }
 

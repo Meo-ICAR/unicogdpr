@@ -102,7 +102,10 @@ class EmployeeNominationsWidget extends BaseWidget
     {
         return Employee::query()
             ->where('company_id', Filament::getTenant()?->getKey())
-            ->where('is_active', true);
+            ->where('is_active', true)
+            ->where(fn (Builder $query): Builder => $query
+                ->where('employees.is_external', false)
+                ->orWhereRaw('EXISTS (SELECT 1 FROM documents d WHERE d.documentable_type = \'employee\' AND d.documentable_id = employees.id AND d.deleted_at IS NULL AND d.document_type_id = '.self::NOMINATION_DOCUMENT_TYPE_ID.')'));
     }
 
     public function table(Table $table): Table

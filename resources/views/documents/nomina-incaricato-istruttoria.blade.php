@@ -10,8 +10,8 @@
 </div>
 <p>
     <strong>Titolare del Trattamento:</strong> {{ $company->name }}, sede legale in {{ $company->address ?: $blank }}, C.F. e P.IVA {{ $company->vat_number ?: $blank }}, iscritta all'Elenco dei Mediatori Creditizi tenuto dall'OAM{{ $company->pec ? ', PEC '.$company->pec : '' }}, Email DPO: {{ $company->email_referee ?: $blank }}, in persona del Legale Rappresentante {{ $legalRepresentative ?: $blank }}<br>
-    <strong>Persona Autorizzata (Incaricato):</strong> {{ $employee->full_name }}{{ filled($employee->tax_code) ? ' | Codice Fiscale: '.$employee->tax_code : '' }}<br>
-    <strong>Sede / Unità Operativa:</strong> {{ $employee->department ?: $blank }} | <strong>Qualifica:</strong> Addetto/a Back-Office &amp; Istruttoria Pratiche
+    <strong>Persona Autorizzata (Incaricato):</strong> {{ $employee->full_name }}<br>
+    <strong>Sede / Unità Operativa:</strong> {{ $employee->branch?->name ?: ($employee->department ?: $blank) }} | <strong>Qualifica:</strong> Addetto/a Back-Office &amp; Istruttoria Pratiche
 </p>
 <p>Premesso che: il Regolamento (UE) 2016/679 (GDPR), agli artt. 29 e 32, par. 4, nonché l'art. 2-quaterdecies del D.Lgs. 196/2003 (Codice Privacy), stabiliscono che chiunque agisca sotto l'autorità del Titolare del trattamento e abbia accesso a dati personali non può trattare tali dati se non è istruito in tal senso dal Titolare; con il presente atto <strong>{{ $company->name }}</strong> La designa formalmente quale <strong>Persona Autorizzata al trattamento dei dati personali</strong> per le mansioni assegnate nell'ambito dell'<strong>Area Back-Office</strong>.</p>
 
