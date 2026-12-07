@@ -111,6 +111,17 @@ class OamCollaboratorDocumentsTest extends TestCase
         $this->assertStringContainsString('Sede di Pescara', $html);
     }
 
+    public function test_placeholder_oam_number_is_not_printed(): void
+    {
+        $company = Company::factory()->create();
+        $employee = Employee::create(['company_id' => $company->id, 'first_name' => 'Anna', 'last_name' => 'Rossi', 'employee_roles' => ['istruttore'], 'oam_code' => '0000', 'oam_at' => '2024-01-10']);
+
+        $html = $this->renderedHtml(fn () => app(DocumentGeneratorService::class)->generateNominaIncaricato($employee));
+
+        $this->assertStringContainsString('iscritto dal 10/01/2024', $html);
+        $this->assertStringNotContainsString('OAM n. 0000', $html);
+    }
+
     public function test_missing_supplier_tax_codes_are_omitted_and_employee_tax_code_is_never_printed(): void
     {
         $company = Company::factory()->create(['vat_number' => '12345678901']);

@@ -11,7 +11,7 @@
 <p>
     <strong>Titolare del Trattamento:</strong> {{ $company->name }}, sede legale in {{ $company->address ?: $blank }}, C.F. e P.IVA {{ $company->vat_number ?: $blank }}, iscritta all'Elenco dei Mediatori Creditizi tenuto dall'OAM{{ $company->pec ? ', PEC '.$company->pec : '' }}, Email DPO: {{ $company->email_referee ?: $blank }}, in persona del Legale Rappresentante {{ $legalRepresentative ?: $blank }}<br>
     <strong>Dipendente Autorizzato (Profilo Misto):</strong> {{ $employee->full_name }}<br>
-    <strong>Mansione / Qualifica:</strong> Dipendente con doppio ruolo operativo (Promozione Commerciale / Agente OAM n. {{ $employee->oam_code ?: $blank }}@if($employee->oam_at), iscritto dal {{ $employee->oam_at->format('d/m/Y') }}@endif e Istruttoria Pratiche Back-Office)<br>
+    <strong>Mansione / Qualifica:</strong> Dipendente con doppio ruolo operativo (Promozione Commerciale / Agente OAM n. {{ filled($employee->oam_code) && trim($employee->oam_code, '0') !== '' ? $employee->oam_code : $blank }}@if($employee->oam_at), iscritto dal {{ $employee->oam_at->format('d/m/Y') }}@endif e Istruttoria Pratiche Back-Office)<br>
     <strong>Email aziendale nominativa:</strong> {{ $employee->email ?: $blank }}
 </p>
 
