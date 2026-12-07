@@ -161,13 +161,13 @@ class DocumentGeneratorService
     }
 
     /**
-     * Un dipendente con codice o data di iscrizione OAM è anche agente: riceve il profilo misto; `oam_agent` nelle opzioni forza la scelta.
+     * Un dipendente con codice o data di iscrizione OAM, o con ruolo commerciale, svolge anche attività di front-office commerciale: riceve il profilo misto; `oam_agent` nelle opzioni forza la scelta.
      *
      * @param  array<string, mixed>  $options
      */
     private function isOamAgent(Employee $employee, array $options): bool
     {
-        return (bool) ($options['oam_agent'] ?? (filled($employee->oam_code) || $employee->oam_at !== null));
+        return (bool) ($options['oam_agent'] ?? (filled($employee->oam_code) || $employee->oam_at !== null || in_array('commerciale', $employee->employee_roles ?? [], true)));
     }
 
     /**

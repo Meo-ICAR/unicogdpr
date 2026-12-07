@@ -80,6 +80,25 @@ class OamCollaboratorDocumentsTest extends TestCase
         $this->assertContains('documents.nomina-incaricato-istruttoria-agente', $used);
     }
 
+    public function test_istruttore_with_commercial_role_gets_mixed_profile(): void
+    {
+        $company = Company::factory()->create();
+        $employee = Employee::create([
+            'company_id' => $company->id,
+            'first_name' => 'Anna',
+            'last_name' => 'Rossi',
+            'employee_roles' => ['dipendente', 'istruttore', 'commerciale'],
+        ]);
+
+        $used = [];
+        View::composer('documents.*', function ($view) use (&$used): void {
+            $used[] = $view->name();
+        });
+
+        $this->assertStringStartsWith('%PDF', app(DocumentGeneratorService::class)->generateNominaIncaricato($employee)->output());
+        $this->assertContains('documents.nomina-incaricato-istruttoria-agente', $used);
+    }
+
     public function test_sub_processors_are_listed_in_the_authorization(): void
     {
         $company = Company::factory()->create();
