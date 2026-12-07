@@ -10,7 +10,7 @@
 </div>
 <p>
     <strong>Preponente / Titolare del Trattamento:</strong> {{ $company->name }}, sede legale in {{ $company->address ?: $blank }}, C.F. e P.IVA {{ $company->vat_number ?: $blank }}@if($company->pec), PEC {{ $company->pec }}@endif, iscritta all'Elenco dei Mediatori Creditizi tenuto dall'OAM, Email DPO: {{ $company->email_referee ?: $blank }}, in persona del Legale Rappresentante {{ $legalRepresentative ?: $blank }}<br>
-    <strong>Collaboratore OAM / Responsabile:</strong> {{ $processor->name }}, con domicilio/sede in {{ $processor->address ?: $blank }}, C.F. / P.IVA {{ $processor->vat_number ?: $blank }}, iscritto nella Sezione Collaboratori dell'Elenco tenuto dall'OAM al n. {{ $blank }}@if($processor->pec), PEC {{ $processor->pec }}@endif<br>
+    <strong>Collaboratore OAM / Responsabile:</strong> {{ $processor->name }}, con domicilio/sede in {{ $processor->address ?: $blank }}{{ filled($processor->vat_number) ? ', C.F. / P.IVA '.$processor->vat_number : '' }}, iscritto nella Sezione Collaboratori dell'Elenco tenuto dall'OAM al n. {{ $blank }}@if($processor->pec), PEC {{ $processor->pec }}@endif<br>
     <strong>Attività oggetto di istruzioni:</strong> Promozione commerciale, ricontatto lead assegnati, raccolta documentazione anagrafica/reddituale/assicurativa della clientela, identificazione adeguata verifica antiriciclaggio (D.Lgs. 231/2007) e caricamento pratiche sui sistemi aziendali del Titolare
 </p>
 

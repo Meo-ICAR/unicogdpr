@@ -99,6 +99,25 @@ class OamCollaboratorDocumentsTest extends TestCase
         $this->assertContains('documents.nomina-incaricato-istruttoria-agente', $used);
     }
 
+    public function test_missing_tax_codes_are_omitted_instead_of_left_blank(): void
+    {
+        $company = Company::factory()->create();
+        $processor = ExternalProcessor::create(['company_id' => $company->id, 'name' => 'Studio Senza Partita Iva', 'address' => 'Via Roma 1, Como']);
+        $employee = Employee::create(['company_id' => $company->id, 'first_name' => 'Anna', 'last_name' => 'Rossi', 'employee_roles' => ['istruttore', 'commerciale']]);
+
+        $generator = app(DocumentGeneratorService::class);
+        $nomina = $generator->generateNominaResponsabileEsterno($processor, ['software' => true]);
+        $nomina->output();
+        $html = $nomina->getDomPDF()->outputHtml();
+        $incarico = $generator->generateNominaIncaricato($employee);
+        $incarico->output();
+        $agente = $incarico->getDomPDF()->outputHtml();
+
+        $this->assertStringContainsString('Studio Senza Partita Iva', $html);
+        $this->assertStringNotContainsString('C.F. e P.IVA', $html);
+        $this->assertStringNotContainsString('C.F.:', $agente);
+    }
+
     public function test_sub_processors_are_listed_in_the_authorization(): void
     {
         $company = Company::factory()->create();

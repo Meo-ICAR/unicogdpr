@@ -15,7 +15,7 @@
 </p>
 <p><strong>E</strong></p>
 <p>
-    <strong>{{ $processor->name }}</strong>, P.IVA/C.F. {{ $processor->vat_number ?? 'N/D' }}@if($processor->address), con sede in {{ $processor->address }}@endif@if($processor->eu_representative), con Rappresentante nell'Unione Europea designato ai sensi dell'art. 27 GDPR: {{ $processor->eu_representative }}@endif
+    <strong>{{ $processor->name }}</strong>{{ filled($processor->vat_number) ? ', P.IVA/C.F. '.$processor->vat_number : '' }}@if($processor->address), con sede in {{ $processor->address }}@endif@if($processor->eu_representative), con Rappresentante nell'Unione Europea designato ai sensi dell'art. 27 GDPR: {{ $processor->eu_representative }}@endif
     (di seguito il <em>"Responsabile"</em>)
 </p>
 

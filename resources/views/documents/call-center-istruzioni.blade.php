@@ -10,7 +10,7 @@
 </div>
 <p>
     <strong>Titolare del Trattamento:</strong> {{ $company->name }}, sede legale in {{ $company->address ?: $blank }}, C.F. e P.IVA {{ $company->vat_number ?: $blank }}@if($company->pec), PEC {{ $company->pec }}@endif, iscritta all'Elenco dei Mediatori Creditizi tenuto dall'OAM, in persona del Legale Rappresentante {{ $legalRepresentative ?: $blank }}<br>
-    <strong>Responsabile del Trattamento:</strong> {{ $processor->name }}, sede legale in {{ $processor->address ?: $blank }}, C.F. e P.IVA {{ $processor->vat_number ?: $blank }}@if($processor->pec), PEC {{ $processor->pec }}@endif, in persona del Legale Rappresentante {{ $processor->legal_representative ?: $blank }}<br>
+    <strong>Responsabile del Trattamento:</strong> {{ $processor->name }}, sede legale in {{ $processor->address ?: $blank }}{{ filled($processor->vat_number) ? ', C.F. e P.IVA '.$processor->vat_number : '' }}@if($processor->pec), PEC {{ $processor->pec }}@endif, in persona del Legale Rappresentante {{ $processor->legal_representative ?: $blank }}<br>
     <strong>Servizio oggetto di nomina:</strong> Call center outbound per contatto telefonico lead/prospect, qualificazione anagrafica, fissazione appuntamenti con agenti/collaboratori iscritti OAM del Titolare, assistenza clienti e back office operativo<br>
     <strong>Riferimento Contratto:</strong> {{ $contractRef }} e Atto di Nomina a Responsabile del Trattamento (Documento B)
 </p>

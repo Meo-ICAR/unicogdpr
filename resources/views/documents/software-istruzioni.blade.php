@@ -36,7 +36,7 @@
 <table style="width:100%; border-collapse:collapse;">
     <tr><th style="width:28%; {{ $cell }} text-align:left;">Campo</th><th style="{{ $cell }} text-align:left;">Dettaglio</th></tr>
     <tr><td style="{{ $cell }}"><strong>Titolare del Trattamento</strong></td><td style="{{ $cell }}">{{ $company->name }}@if($company->address), con sede legale in {{ $company->address }}@endif, C.F. e P.IVA {{ $company->vat_number ?: $blank }}, iscritta all'Elenco dei Mediatori Creditizi tenuto dall'OAM{{ '' }}@if($legalRepresentative), in persona del Legale Rappresentante pro tempore {{ $legalRepresentative }}@endif</td></tr>
-    <tr><td style="{{ $cell }}"><strong>Responsabile del Trattamento</strong></td><td style="{{ $cell }}">{{ $processor->name }}, P.IVA / C.F. {{ $processor->vat_number ?: $blank }}, sede legale: {{ $processor->address ?: $blank }}@if ($processor->legal_representative), legale rappresentante: {{ $processor->legal_representative }}@endif</td></tr>
+    <tr><td style="{{ $cell }}"><strong>Responsabile del Trattamento</strong></td><td style="{{ $cell }}">{{ $processor->name }}{{ filled($processor->vat_number) ? ', P.IVA / C.F. '.$processor->vat_number : '' }}, sede legale: {{ $processor->address ?: $blank }}@if ($processor->legal_representative), legale rappresentante: {{ $processor->legal_representative }}@endif</td></tr>
     @if ($processor->dpo_contact)
     <tr><td style="{{ $cell }}"><strong>DPO / referente privacy del Responsabile</strong></td><td style="{{ $cell }}">{{ $processor->dpo_contact }}</td></tr>
     @endif

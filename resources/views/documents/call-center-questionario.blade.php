@@ -34,7 +34,7 @@
 </div>
 <p>
     <strong>Titolare del Trattamento:</strong> {{ $company->name }}, sede legale in {{ $company->address ?: $blank }}, C.F. e P.IVA {{ $company->vat_number ?: $blank }}@if($company->pec), PEC {{ $company->pec }}@endif, in persona del Legale Rappresentante {{ $legalRepresentative ?: $blank }}<br>
-    <strong>Fornitore / Responsabile:</strong> {{ $processor->name }}, sede legale in {{ $processor->address ?: $blank }}, C.F. e P.IVA {{ $processor->vat_number ?: $blank }}@if($processor->pec), PEC {{ $processor->pec }}@endif, in persona del Legale Rappresentante {{ $processor->legal_representative ?: $blank }}<br>
+    <strong>Fornitore / Responsabile:</strong> {{ $processor->name }}, sede legale in {{ $processor->address ?: $blank }}{{ filled($processor->vat_number) ? ', C.F. e P.IVA '.$processor->vat_number : '' }}@if($processor->pec), PEC {{ $processor->pec }}@endif, in persona del Legale Rappresentante {{ $processor->legal_representative ?: $blank }}<br>
     <strong>Servizio oggetto di valutazione:</strong> Servizio di Call Center outbound e presa appuntamenti con i collaboratori/agenti iscritti OAM del Titolare, assistenza clienti e back office operativo ({{ $contractRef }})
 </p>
 <p><strong>Istruzioni per la compilazione:</strong> Il Fornitore compila integralmente le sezioni seguenti e restituisce il questionario sottoscritto dal Legale Rappresentante, allegando le evidenze documentali richieste ai fini della valutazione preventiva ex art. 28, par. 1 GDPR.</p>

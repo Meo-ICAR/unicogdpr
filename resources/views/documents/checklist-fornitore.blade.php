@@ -9,7 +9,7 @@
 </div>
 <p>
     <strong>Titolare:</strong> {{ $company->name }}, P.IVA {{ $company->vat_number ?? 'N/D' }}@if($company->address), sede in {{ $company->address }}@endif<br>
-    <strong>Fornitore:</strong> {{ $processor->name }}, P.IVA/C.F. {{ $processor->vat_number ?? 'N/D' }}@if($processor->address), sede in {{ $processor->address }}@endif<br>
+    <strong>Fornitore:</strong> {{ $processor->name }}{{ filled($processor->vat_number) ? ', P.IVA/C.F. '.$processor->vat_number : '' }}@if($processor->address), sede in {{ $processor->address }}@endif<br>
     <strong>Servizio:</strong> {{ $processor->processing_description ?? 'N/D' }}<br>
     <strong>Data:</strong> {{ $date->format('d/m/Y') }}
 </p>
