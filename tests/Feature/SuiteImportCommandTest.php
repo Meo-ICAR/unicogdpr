@@ -85,7 +85,7 @@ class SuiteImportCommandTest extends TestCase
             'oam.test/api/organigramma*' => Http::response(['persone' => [
                 ['id' => 6, 'nominativo' => 'Gertrude Malpeli', 'nome' => 'Gertrude', 'cognome' => 'Malpeli', 'email' => 'g@example.test',
                     'oam' => ['codice' => 'A12345', 'nome' => 'OAM', 'data_iscrizione' => '2024-03-01', 'data_cancellazione' => null],
-                    'ivass' => ['codice' => 'B000111', 'data_iscrizione' => '2023-05-02'],
+                    'ivass' => ['numero' => 'B000111', 'data_iscrizione' => '2023-05-02'],
                     'ruoli' => [['nome' => 'dipendente'], ['nome' => 'istruttore']], 'esterno' => false, 'attivo' => true, 'eliminato' => false],
             ]]),
         ]);

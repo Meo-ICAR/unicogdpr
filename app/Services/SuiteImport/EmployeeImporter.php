@@ -315,7 +315,7 @@ class EmployeeImporter
                 'oam_name' => $this->firstFilled($oam['nome'] ?? null),
                 'oam_at' => $this->dateOrNull($oam['data_iscrizione'] ?? null),
                 'oam_dismissed_at' => $this->dateOrNull($oam['data_cancellazione'] ?? null),
-                'ivass_code' => $this->firstFilled($ivass['codice'] ?? null),
+                'ivass_code' => $this->firstFilled($ivass['numero'] ?? $ivass['codice'] ?? null),
                 'ivass_at' => $this->dateOrNull($ivass['data_iscrizione'] ?? null),
                 'is_active' => (bool) ($row['attivo'] ?? true),
                 'employee_roles' => $roles,
