@@ -3,6 +3,7 @@
 namespace App\Mail\Transport;
 
 use App\Models\MailSendLog;
+use App\Services\Mail\GraphDelegatedAuth;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
@@ -17,8 +18,9 @@ use Symfony\Component\Mime\MessageConverter;
 
 /**
  * Trasporto di posta che invia con Microsoft Graph (POST /users/{casella}/sendMail) usando OAuth2 client credentials.
- * Il mittente è sempre la casella configurata: il permesso Mail.Send dell'app va limitato a quella casella
- * dall'amministratore del tenant (vedi docs/mail-graph.md).
+ * Il mittente è sempre la casella configurata. Con $delegated invia come l'utente della casella (POST /me/sendMail, token
+ * delegato); senza, usa il permesso applicativo Mail.Send, che l'amministratore del tenant deve limitare a quella casella
+ * (vedi docs/mail-graph.md).
  */
 class MsGraphTransport extends AbstractTransport
 {
@@ -32,7 +34,7 @@ class MsGraphTransport extends AbstractTransport
     /**
      * @param  array{tenant_id: ?string, client_id: ?string, client_secret: ?string, mailbox: ?string}  $config
      */
-    public function __construct(private array $config)
+    public function __construct(private array $config, private ?GraphDelegatedAuth $delegated = null)
     {
         parent::__construct();
     }
@@ -56,17 +58,18 @@ class MsGraphTransport extends AbstractTransport
     private function sendMail(Email $email): void
     {
         $payload = ['message' => $this->payload($email), 'saveToSentItems' => true];
-        $mailbox = $this->mailbox();
+        $url = self::GRAPH_URL.($this->delegated !== null ? '/me' : '/users/'.rawurlencode($this->mailbox())).'/sendMail';
         $refreshedToken = false;
 
         for ($attempt = 1; $attempt <= self::MAX_ATTEMPTS; $attempt++) {
-            $response = $this->graph()->post(self::GRAPH_URL.'/users/'.rawurlencode($mailbox).'/sendMail', $payload);
+            $response = $this->graph()->post($url, $payload);
 
             if ($response->successful()) {
                 return;
             }
 
             if ($response->status() === 401 && ! $refreshedToken) {
+                $this->delegated?->invalidate();
                 Cache::forget($this->tokenCacheKey());
                 $refreshedToken = true;
 
@@ -153,6 +156,14 @@ class MsGraphTransport extends AbstractTransport
 
     private function accessToken(): string
     {
+        if ($this->delegated !== null) {
+            try {
+                return $this->delegated->accessToken();
+            } catch (\RuntimeException $exception) {
+                throw new TransportException($exception->getMessage(), 0, $exception);
+            }
+        }
+
         return (string) (Cache::get($this->tokenCacheKey()) ?: $this->requestToken());
     }
 

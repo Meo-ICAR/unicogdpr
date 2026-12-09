@@ -82,6 +82,7 @@ class MailAccountsTable
             ])
             ->recordActions([
                 self::connectMicrosoftAction(),
+                self::connectGoogleAction(),
                 self::adminConsentLinkAction(),
                 Action::make('test')
                     ->label('Testa connessione')
@@ -244,6 +245,22 @@ class MailAccountsTable
             ->color('info')
             ->visible(fn (MailAccount $record) => self::isMicrosoftAccount($record))
             ->url(fn (MailAccount $record) => route('mail-oauth.microsoft.redirect', $record));
+    }
+
+    private static function isGoogleAccount(MailAccount $record): bool
+    {
+        return $record->provider === 'google' || str_contains((string) $record->imap_host, 'gmail') || str_contains((string) $record->imap_host, 'google');
+    }
+
+    /** Collega una casella Gmail / Google Workspace con OAuth 2.0 (l'IMAP con password per app non è più affidabile). */
+    public static function connectGoogleAction(): Action
+    {
+        return Action::make('collega_google')
+            ->label(fn (MailAccount $record) => $record->auth_type === 'oauth2' && $record->provider === 'google' ? 'Ricollega account Google' : 'Collega account Google')
+            ->icon('heroicon-o-link')
+            ->color('info')
+            ->visible(fn (MailAccount $record) => self::isGoogleAccount($record))
+            ->url(fn (MailAccount $record) => route('mail-oauth.google.redirect', $record));
     }
 
     /** Mostra il link di consenso da inviare all'amministratore del tenant Microsoft 365 che ospita la casella. */

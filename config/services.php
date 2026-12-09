@@ -50,6 +50,10 @@ return [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
         'redirect' => env('GOOGLE_REDIRECT_URI'),
+        // Collegamento delle caselle Gmail (OAuth per IMAP): client e indirizzo di ritorno propri, se diversi da quelli del login.
+        'mail_client_id' => env('GOOGLE_MAIL_CLIENT_ID'),
+        'mail_client_secret' => env('GOOGLE_MAIL_CLIENT_SECRET'),
+        'mail_redirect' => env('GOOGLE_MAIL_REDIRECT_URI'),
     ],
     'bpm' => [
         'url' => env('BPM_API_URL', 'https://unicobpm.hassisto.com'), // Il secondo parametro è un fallback
@@ -73,5 +77,9 @@ return [
         'client_id' => env('MS_GRAPH_CLIENT_ID', env('MICROSOFT_CLIENT_ID')),
         'client_secret' => env('MS_GRAPH_CLIENT_SECRET', env('MICROSOFT_CLIENT_SECRET')),
         'mailbox' => env('MS_GRAPH_MAILBOX', 'privacy@races.it'),
+        // 'delegated' (default): invia come l'utente della casella, dopo mail:authorize-graph; 'application': client credentials con Mail.Send.
+        'mode' => env('MS_GRAPH_MODE', 'delegated'),
+        // Uno degli indirizzi di ritorno già registrati sull'app (il flusso è da riga di comando: si incolla l'indirizzo di ritorno).
+        'redirect_uri' => env('MS_GRAPH_REDIRECT_URI', 'http://localhost:800/admin/oauth/callback/microsoft'),
     ],
 ];

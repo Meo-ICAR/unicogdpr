@@ -20,6 +20,7 @@ use App\Models\SoftwareApplication;
 use App\Models\TrainingCourse;
 use App\Models\TrainingRecord;
 use App\Models\Website;
+use App\Services\Mail\GraphDelegatedAuth;
 use App\Services\Mail\ImapConnectionFactory;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Event;
@@ -63,7 +64,11 @@ class AppServiceProvider extends ServiceProvider
             'website' => Website::class,
         ]);
 
-        Mail::extend('msgraph', fn (): MsGraphTransport => new MsGraphTransport((array) config('services.msgraph')));
+        Mail::extend('msgraph', fn (): MsGraphTransport => new MsGraphTransport(
+            (array) config('services.msgraph'),
+            config('services.msgraph.mode') === 'application' ? null : app(GraphDelegatedAuth::class),
+        ));
+        $this->app->bind(GraphDelegatedAuth::class, fn (): GraphDelegatedAuth => new GraphDelegatedAuth((array) config('services.msgraph')));
 
         Event::listen(
             SocialiteWasCalled::class,

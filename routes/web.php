@@ -6,6 +6,7 @@ use App\Http\Controllers\BpmBridgeController;
 use App\Http\Controllers\CompanyPortal\DocumentDownloadController;
 use App\Http\Controllers\CompanyPortal\DpiaReportController;
 use App\Http\Controllers\GoogleDriveController;
+use App\Http\Controllers\GoogleMailOAuthController;
 use App\Http\Controllers\IncomingEmailAttachmentController;
 use App\Http\Controllers\MicrosoftMailOAuthController;
 use App\Http\Controllers\VendorAuditQuestionnaireController;
@@ -17,6 +18,10 @@ Route::redirect('/', '/admin');
 // Il ritorno è fuori dal gruppo `auth` perché serve anche al consenso dell'amministratore del tenant (che non ha accesso qui).
 Route::get('/mail-oauth/microsoft/callback', [MicrosoftMailOAuthController::class, 'callback'])->name('mail-oauth.microsoft.callback');
 Route::get('/mail-oauth/microsoft/{account}', [MicrosoftMailOAuthController::class, 'redirect'])->middleware('auth')->whereNumber('account')->name('mail-oauth.microsoft.redirect');
+
+// Collegamento di una casella Gmail / Google Workspace con OAuth 2.0 (scope IMAP). L'indirizzo di ritorno va registrato nel client OAuth su Google Cloud.
+Route::get('/mail-oauth/google/callback', [GoogleMailOAuthController::class, 'callback'])->name('mail-oauth.google.callback');
+Route::get('/mail-oauth/google/{account}', [GoogleMailOAuthController::class, 'redirect'])->middleware('auth')->whereNumber('account')->name('mail-oauth.google.redirect');
 
 Route::get('/drive/files', [GoogleDriveController::class, 'listFiles']);
 // La rotta riceve l'ID del soggetto (es: l'agente) e il token di sicurezza nei parametri.

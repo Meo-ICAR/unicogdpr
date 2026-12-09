@@ -70,6 +70,12 @@ class ImapConnectionFactory implements ImapConnector
             return;
         }
 
+        if ($provider === 'google') {
+            app(GoogleMailOAuth::class)->refresh($account);
+
+            return;
+        }
+
         /** @var Token $token */
         $token = Socialite::driver($provider)
             ->stateless()

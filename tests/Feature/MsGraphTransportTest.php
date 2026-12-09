@@ -20,7 +20,7 @@ class MsGraphTransportTest extends TestCase
     {
         parent::setUp();
 
-        config(['services.msgraph' => ['tenant_id' => 'tenant-1', 'client_id' => 'client-1', 'client_secret' => 'segreto', 'mailbox' => 'privacy@races.it']]);
+        config(['services.msgraph' => ['tenant_id' => 'tenant-1', 'client_id' => 'client-1', 'client_secret' => 'segreto', 'mailbox' => 'privacy@races.it', 'mode' => 'application']]);
         Cache::flush();
         Sleep::fake();
     }
