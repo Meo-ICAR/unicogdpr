@@ -43,7 +43,7 @@
 <h2>4. Dichiarazione di Veridicità e Sottoscrizione</h2>
 <table class="signatures-table" style="page-break-inside: avoid;">
     <tr>
-        <td><strong>Compilazione a cura del Collaboratore OAM</strong><br>Il Collaboratore OAM: {{ $processor->name }}<br>N. Iscrizione OAM: {{ $blank }}<br>Luogo e Data: ____________, ____/____/________<div class="signature-line">Timbro e firma del Collaboratore OAM</div></td>
+        <td><strong>Compilazione a cura del Collaboratore OAM</strong><br>Il Collaboratore OAM: {{ $processor->name }}<br>Luogo e Data: ____________, ____/____/________<div class="signature-line">Timbro e firma del Collaboratore OAM</div></td>
         <td><strong>Presa d'atto a cura del Titolare del Trattamento</strong><br>Società: {{ $company->name }}<br>Il Legale Rappresentante: {{ $legalRepresentative ?: $blank }}<br>Esito verifica DPO ({{ $company->email_referee ?: $blank }}): Idoneo / Idoneo con prescrizioni<br>@include('documents._firma-titolare')<div class="signature-line">Timbro e firma del Titolare / DPO</div></td>
     </tr>
 </table>

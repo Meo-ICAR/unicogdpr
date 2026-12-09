@@ -35,7 +35,7 @@
 <table class="signatures-table" style="page-break-inside: avoid;">
     <tr>
         <td><strong>Il Preponente / Titolare del Trattamento</strong><br>Società: {{ $company->name }}<br>Il Legale Rappresentante: {{ $legalRepresentative ?: $blank }}<br>Luogo e Data: {{ $date->format('d/m/Y') }}@include('documents._firma-titolare')<div class="signature-line">Timbro e firma del Titolare del Trattamento</div></td>
-        <td><strong>Il Collaboratore OAM / Responsabile del Trattamento</strong><br>Il Collaboratore OAM: {{ $processor->name }}<br>N. Iscrizione OAM: {{ $blank }}<br>Luogo e Data: ____________, ____/____/________<div class="signature-line">Timbro e firma per accettazione del Responsabile</div></td>
+        <td><strong>Il Collaboratore OAM / Responsabile del Trattamento</strong><br>Il Collaboratore OAM: {{ $processor->name }}<br>Luogo e Data: ____________, ____/____/________<div class="signature-line">Timbro e firma per accettazione del Responsabile</div></td>
     </tr>
 </table>
 @endsection

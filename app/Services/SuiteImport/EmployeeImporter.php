@@ -300,6 +300,7 @@ class EmployeeImporter
         }
 
         $oam = is_array($row['oam'] ?? null) ? $row['oam'] : [];
+        $ivass = is_array($row['ivass'] ?? null) ? $row['ivass'] : [];
         $isExternal = (bool) ($row['esterno'] ?? false);
         $employer = is_array($row['datore_di_lavoro'] ?? null) ? $this->firstFilled($row['datore_di_lavoro']['denominazione'] ?? null) : null;
 
@@ -314,6 +315,8 @@ class EmployeeImporter
                 'oam_name' => $this->firstFilled($oam['nome'] ?? null),
                 'oam_at' => $this->dateOrNull($oam['data_iscrizione'] ?? null),
                 'oam_dismissed_at' => $this->dateOrNull($oam['data_cancellazione'] ?? null),
+                'ivass_code' => $this->firstFilled($ivass['codice'] ?? null),
+                'ivass_at' => $this->dateOrNull($ivass['data_iscrizione'] ?? null),
                 'is_active' => (bool) ($row['attivo'] ?? true),
                 'employee_roles' => $roles,
                 'is_external' => $isExternal,

@@ -23,7 +23,7 @@ class Employee extends Model implements Anonymizable
         'smart_working_mode',
         'first_name', 'last_name', 'tax_code', 'email', 'pec', 'phone', 'department',
         'job_title', 'is_active', 'oam_code', 'oam_at', 'oam_name', 'oam_dismissed_at',
-        'ivass_code', 'numero_iscrizione_rui', 'supervisor_type',
+        'ivass_code', 'ivass_at', 'numero_iscrizione_rui', 'supervisor_type',
         'hired_at', 'terminated_at', 'anonymized_at', 'employee_roles',
         // Designazione privacy per dipendente (Art. 29/32 GDPR), come in unicobpm/unicooam.
         'privacy_role', 'purpose', 'data_subjects', 'data_categories', 'retention_period',
@@ -38,6 +38,7 @@ class Employee extends Model implements Anonymizable
         'is_external' => 'boolean',
         'smart_working_mode' => SmartWorkingMode::class,
         'oam_at' => 'date',
+        'ivass_at' => 'date',
         'oam_dismissed_at' => 'date',
         'hired_at' => 'date',
         'terminated_at' => 'date',

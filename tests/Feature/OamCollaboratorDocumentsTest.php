@@ -111,15 +111,26 @@ class OamCollaboratorDocumentsTest extends TestCase
         $this->assertStringContainsString('Sede di Pescara', $html);
     }
 
-    public function test_placeholder_oam_number_is_not_printed(): void
+    public function test_oam_registration_number_is_not_printed_but_date_is(): void
     {
         $company = Company::factory()->create();
-        $employee = Employee::create(['company_id' => $company->id, 'first_name' => 'Anna', 'last_name' => 'Rossi', 'employee_roles' => ['istruttore'], 'oam_code' => '0000', 'oam_at' => '2024-01-10']);
+        $employee = Employee::create(['company_id' => $company->id, 'first_name' => 'Anna', 'last_name' => 'Rossi', 'employee_roles' => ['istruttore'], 'oam_code' => 'M123456', 'oam_at' => '2024-01-10']);
 
         $html = $this->renderedHtml(fn () => app(DocumentGeneratorService::class)->generateNominaIncaricato($employee));
 
-        $this->assertStringContainsString('iscritto dal 10/01/2024', $html);
-        $this->assertStringNotContainsString('OAM n. 0000', $html);
+        $this->assertStringContainsString('Agente OAM, iscritto dal 10/01/2024 e Istruttoria', $html);
+        $this->assertStringNotContainsString('M123456', $html);
+    }
+
+    public function test_ivass_registration_date_is_printed_when_present(): void
+    {
+        $company = Company::factory()->create();
+        $employee = Employee::create(['company_id' => $company->id, 'first_name' => 'Anna', 'last_name' => 'Rossi', 'employee_roles' => ['istruttore'], 'oam_at' => '2024-01-10', 'ivass_code' => 'B000111', 'ivass_at' => '2023-05-02']);
+
+        $html = $this->renderedHtml(fn () => app(DocumentGeneratorService::class)->generateNominaIncaricato($employee));
+
+        $this->assertStringContainsString('iscritto IVASS dal 02/05/2023', $html);
+        $this->assertStringNotContainsString('B000111', $html);
     }
 
     public function test_missing_supplier_tax_codes_are_omitted_and_employee_tax_code_is_never_printed(): void

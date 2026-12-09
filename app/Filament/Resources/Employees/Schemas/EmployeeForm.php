@@ -90,9 +90,13 @@ class EmployeeForm
                         TextInput::make('oam_code')
                             ->label('Codice OAM (se applicabile)')
                             ->maxLength(100),
+                        DatePicker::make('oam_at')
+                            ->label('Data iscrizione OAM'),
                         TextInput::make('ivass_code')
                             ->label('Codice IVASS (se applicabile)')
                             ->maxLength(100),
+                        DatePicker::make('ivass_at')
+                            ->label('Data iscrizione IVASS'),
                         DatePicker::make('hired_at')
                             ->label('Data Assunzione'),
                         DatePicker::make('terminated_at')
