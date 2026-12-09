@@ -65,4 +65,13 @@ return [
         'url' => env('NOMINE_STATO_URL', env('ORGANIGRAMMA_API_URL') ? preg_replace('#(https?://[^/]+).*#', '$1', (string) env('ORGANIGRAMMA_API_URL')) : null),
         'key' => env('NOMINE_STATO_KEY'),
     ],
+
+    // Invio posta con Microsoft Graph (client credentials, permesso Mail.Send limitato alla sola casella indicata).
+    'msgraph' => [
+        // Per default usa l'app Microsoft già configurata (UnicoOAM) e il tenant della posta di Races.
+        'tenant_id' => env('MS_GRAPH_TENANT_ID'),
+        'client_id' => env('MS_GRAPH_CLIENT_ID', env('MICROSOFT_CLIENT_ID')),
+        'client_secret' => env('MS_GRAPH_CLIENT_SECRET', env('MICROSOFT_CLIENT_SECRET')),
+        'mailbox' => env('MS_GRAPH_MAILBOX', 'privacy@races.it'),
+    ],
 ];

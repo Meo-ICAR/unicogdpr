@@ -37,6 +37,10 @@ return [
 
     'mailers' => [
 
+        'msgraph' => [
+            'transport' => 'msgraph',
+        ],
+
         'smtp' => [
             'transport' => 'smtp',
             'scheme' => env('MAIL_SCHEME'),

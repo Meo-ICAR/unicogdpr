@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Contracts\ImapConnector;
+use App\Mail\Transport\MsGraphTransport;
 use App\Models\Audit;
 use App\Models\AuditChecklistEvaluation;
 use App\Models\Branch;
@@ -22,6 +23,7 @@ use App\Models\Website;
 use App\Services\Mail\ImapConnectionFactory;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\ServiceProvider;
 use SocialiteProviders\Google\GoogleExtendSocialite;
 use SocialiteProviders\Manager\SocialiteWasCalled;
@@ -60,6 +62,8 @@ class AppServiceProvider extends ServiceProvider
             'training_record' => TrainingRecord::class,
             'website' => Website::class,
         ]);
+
+        Mail::extend('msgraph', fn (): MsGraphTransport => new MsGraphTransport((array) config('services.msgraph')));
 
         Event::listen(
             SocialiteWasCalled::class,
