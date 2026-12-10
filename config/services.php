@@ -79,6 +79,9 @@ return [
         'mailbox' => env('MS_GRAPH_MAILBOX', 'privacy@races.it'),
         // 'delegated' (default): invia come l'utente della casella, dopo mail:authorize-graph; 'application': client credentials con Mail.Send.
         'mode' => env('MS_GRAPH_MODE', 'delegated'),
+        // Scadenza del segreto client (Y-m-d) e destinatario degli avvisi (default: la casella stessa).
+        'secret_expires_at' => env('MS_GRAPH_SECRET_EXPIRES'),
+        'alert_to' => env('MS_GRAPH_ALERT_TO'),
         // Uno degli indirizzi di ritorno già registrati sull'app (il flusso è da riga di comando: si incolla l'indirizzo di ritorno).
         'redirect_uri' => env('MS_GRAPH_REDIRECT_URI', 'http://localhost:800/admin/oauth/callback/microsoft'),
     ],
