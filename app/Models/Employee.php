@@ -31,6 +31,14 @@ class Employee extends Model implements Anonymizable
         'is_structure', 'is_ghost', 'is_external', 'source_system', 'source_id', 'created_by', 'updated_by', 'deleted_by',
     ];
 
+    /** Ruoli del Titolare / legale rappresentante: non ricevono la nomina a incaricato (il Titolare non nomina sé stesso). */
+    public const TITOLARE_ROLES = ['amministratore delegato', 'amministratore', 'titolare'];
+
+    public function isTitolare(): bool
+    {
+        return collect($this->employee_roles ?? [])->map(fn ($role): string => mb_strtolower(trim((string) $role)))->intersect(self::TITOLARE_ROLES)->isNotEmpty();
+    }
+
     protected $casts = [
         'is_active' => 'boolean',
         'is_structure' => 'boolean',

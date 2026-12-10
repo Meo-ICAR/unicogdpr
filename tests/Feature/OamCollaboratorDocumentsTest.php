@@ -178,4 +178,25 @@ class OamCollaboratorDocumentsTest extends TestCase
 
         $this->assertStringContainsString('Hassisto S.r.l.', $html);
     }
+
+    public function test_software_documents_omit_oam_references_for_a_company_not_registered_with_oam(): void
+    {
+        $company = Company::factory()->create(['is_oam_registered' => false]);
+        $processor = ExternalProcessor::create(['company_id' => $company->id, 'name' => 'Valecla S.r.l.']);
+
+        $html = $this->renderedHtml(fn () => app(DocumentGeneratorService::class)->generateNominaResponsabileEsterno($processor, ['software' => true]));
+        $this->assertStringNotContainsString('Elenco dei Mediatori Creditizi', $html);
+        $this->assertStringNotContainsString('mediazione creditizia', $html);
+        $this->assertStringNotContainsString("vigilanza dell'OAM", $html);
+
+        $instructions = $this->renderedHtml(fn () => app(DocumentGeneratorService::class)->generateIstruzioniResponsabile($processor, ['software' => true]));
+        $this->assertStringNotContainsString('Mediazione Creditizia', $instructions);
+        $this->assertStringNotContainsString('mediazione creditizia', $instructions);
+        $this->assertStringNotContainsString('Elenco dei Mediatori Creditizi', $instructions);
+
+        $registered = Company::factory()->create(['is_oam_registered' => true]);
+        $processor2 = ExternalProcessor::create(['company_id' => $registered->id, 'name' => 'Valecla S.r.l.']);
+        $html2 = $this->renderedHtml(fn () => app(DocumentGeneratorService::class)->generateNominaResponsabileEsterno($processor2, ['software' => true]));
+        $this->assertStringContainsString('Elenco dei Mediatori Creditizi', $html2);
+    }
 }

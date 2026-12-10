@@ -48,7 +48,7 @@
 @endphp
 <div class="doc-title-box">
     <div class="doc-title">Documento A — Questionario di due diligence privacy e sicurezza ICT</div>
-    <div class="doc-subtitle">Valutazione preventiva del fornitore software CRM / SaaS (Art. 28, par. 1 GDPR) — Ambito Mediazione Creditizia</div>
+    <div class="doc-subtitle">Valutazione preventiva del fornitore software CRM / SaaS (Art. 28, par. 1 GDPR){{ ($company->is_oam_registered ?? true) ? ' — Ambito Mediazione Creditizia' : '' }}</div>
 </div>
 <div class="box-highlight">
     <strong>Ordine procedurale obbligatorio (art. 28, par. 1 GDPR):</strong> (1) il Fornitore compila, sottoscrive e restituisce il presente Documento A corredato dalle evidenze tecniche richieste; (2) il DPO e il Titolare valutano l'idoneità delle garanzie tecniche e organizzative offerte; (3) solo ad esito positivo (o con prescrizioni accettate) si procede alla sottoscrizione congiunta del Documento B (Atto di Nomina a Responsabile del Trattamento), del Documento C (Istruzioni Documentate) e del Documento D (Elenco Sub-responsabili), preliminarmente all'attivazione del servizio e al caricamento di dati personali.

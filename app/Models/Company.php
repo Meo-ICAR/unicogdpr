@@ -79,6 +79,7 @@ class Company extends Model implements HasAvatar
     protected $fillable = [
         'name',
         'is_active',
+        'is_oam_registered',
         'drive_folder_id',
         'microsoft_tenant_id',
         'vat_number',
@@ -117,6 +118,7 @@ class Company extends Model implements HasAvatar
 
     protected $casts = [
         'is_active' => 'boolean',
+        'is_oam_registered' => 'boolean',
         'startup_cost' => 'decimal:2',
         'advance_percentage' => 'decimal:2',
         'balance_percentage' => 'decimal:2',

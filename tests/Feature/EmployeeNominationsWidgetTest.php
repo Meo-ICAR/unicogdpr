@@ -162,4 +162,23 @@ class EmployeeNominationsWidgetTest extends TestCase
         Livewire::test(DocumentsRelationManager::class, ['ownerRecord' => $employee, 'pageClass' => EditEmployee::class])
             ->assertSeeHtml('href="https://drive.google.com/file/d/abc/view"');
     }
+
+    public function test_the_titolare_is_not_listed_because_he_does_not_need_a_nomination(): void
+    {
+        ini_set('memory_limit', '512M');
+        $this->actingAs(User::factory()->create());
+        $company = Company::factory()->create();
+        Filament::setTenant($company);
+
+        $titolare = $this->employee($company, 'Titolare');
+        $titolare->update(['employee_roles' => ['cda', 'amministratore delegato']]);
+        $operator = $this->employee($company, 'Operatore');
+
+        $this->assertTrue($titolare->fresh()->isTitolare());
+        $this->assertFalse($operator->isTitolare());
+
+        Livewire::test(EmployeeNominationsWidget::class)
+            ->assertCanSeeTableRecords([$operator])
+            ->assertCanNotSeeTableRecords([$titolare]);
+    }
 }
