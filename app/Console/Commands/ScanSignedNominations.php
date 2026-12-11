@@ -7,6 +7,8 @@ use App\Models\Document;
 use App\Models\Employee;
 use App\Models\MailAccount;
 use App\Services\Drive\DocumentDriveSync;
+use App\Services\Mail\GraphDelegatedAuth;
+use App\Services\Mail\GraphMailbox;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Collection;
@@ -46,9 +48,7 @@ class ScanSignedNominations extends Command
             $this->line("Casella [{$account->name}] ({$account->email_address})");
 
             try {
-                $client = $connections->make($account);
-                $client->connect();
-                $messages = $client->getFolder('INBOX')->messages()->since($since)->get();
+                $messages = $this->readMessages($account, $connections, $since);
             } catch (\Throwable $e) {
                 $this->error('  Lettura fallita: '.mb_substr($e->getMessage(), 0, 200));
                 Log::warning('Scansione nomine firmate: lettura casella fallita', ['mail_account_id' => $account->id, 'error' => $e->getMessage()]);
@@ -64,6 +64,30 @@ class ScanSignedNominations extends Command
         $this->info("Nomine firmate registrate: {$registered}.");
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Preferisce Microsoft Graph (delegato, Mail.Read) se la casella è quella
+     * autorizzata con mail:authorize-graph; altrimenti usa IMAP.
+     *
+     * @return iterable<int, object>
+     */
+    private function readMessages(MailAccount $account, ImapConnector $connections, Carbon $since): iterable
+    {
+        $graph = new GraphMailbox(app(GraphDelegatedAuth::class));
+
+        if (Str::lower((string) $account->email_address) === Str::lower($graph->mailboxAddress()) && $graph->isAvailable()) {
+            try {
+                return $graph->messagesSince($since);
+            } catch (\Throwable $e) {
+                $this->warn('  Graph non disponibile, provo con IMAP: '.mb_substr($e->getMessage(), 0, 120));
+            }
+        }
+
+        $client = $connections->make($account);
+        $client->connect();
+
+        return $client->getFolder('INBOX')->messages()->since($since)->get();
     }
 
     /**

@@ -15,7 +15,7 @@ use RuntimeException;
  */
 class GraphDelegatedAuth
 {
-    public const SCOPES = 'offline_access https://graph.microsoft.com/Mail.Send https://graph.microsoft.com/User.Read';
+    public const SCOPES = 'offline_access https://graph.microsoft.com/Mail.Send https://graph.microsoft.com/Mail.Read https://graph.microsoft.com/User.Read';
 
     /**
      * @param  array{tenant_id?: ?string, client_id?: ?string, client_secret?: ?string, mailbox?: ?string, redirect_uri?: ?string}  $config

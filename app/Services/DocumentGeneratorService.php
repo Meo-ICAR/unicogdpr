@@ -64,6 +64,12 @@ class DocumentGeneratorService
             'roleProfiles' => NominaRoleProfiles::for($employee->employee_roles),
         ];
 
+        if (! filled($employee->job_title) && ! $this->isIstruttoria($employee, $options) && $this->isOamAgent($employee, $options)) {
+            $data['jobTitle'] = 'Promozione commerciale / Agente OAM'
+                .($employee->oam_at ? ', iscritto OAM dal '.$employee->oam_at->format('d/m/Y') : '')
+                .(filled($employee->ivass_code) || $employee->ivass_at ? ', iscritto IVASS' : '');
+        }
+
         $view = match (true) {
             $this->isIstruttoria($employee, $options) && $this->isOamAgent($employee, $options) => 'documents.nomina-incaricato-istruttoria-agente',
             $this->isIstruttoria($employee, $options) => 'documents.nomina-incaricato-istruttoria',

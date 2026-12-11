@@ -23,6 +23,11 @@ class NominaRoleProfiles
             'ambito' => 'dati di contatto e di profilazione di lead, prospect e clienti, e liste commerciali.',
             'istruzioni' => 'Contattare solo nominativi con base giuridica valida, verificando consensi e opposizioni; non cedere né duplicare le liste.',
         ],
+        'supervisione commerciale' => [
+            'titolo' => 'Supervisione commerciale',
+            'ambito' => 'dati di contatto e di profilazione di lead, prospect e clienti trattati dai commerciali e dai collaboratori coordinati, e relativi esiti di contatto.',
+            'istruzioni' => 'Verificare che i commerciali coordinati contattino solo nominativi con base giuridica valida, rispettino consensi e opposizioni e non conservino liste fuori dal gestionale; segnalare tempestivamente al referente privacy ogni anomalia o violazione.',
+        ],
         'marketing e referente outsourcing' => [
             'titolo' => 'Marketing e referente outsourcing',
             'ambito' => 'dati di contatto e di campagna di lead e clienti, e dati personali trattati dai fornitori in outsourcing con cui coordina l\'attività.',
