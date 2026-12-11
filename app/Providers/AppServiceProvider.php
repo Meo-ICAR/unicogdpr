@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Contracts\ImapConnector;
+use App\Listeners\StoreSocialiteProfile;
 use App\Mail\Transport\MsGraphTransport;
 use App\Models\Audit;
 use App\Models\AuditChecklistEvaluation;
@@ -22,6 +23,7 @@ use App\Models\TrainingRecord;
 use App\Models\Website;
 use App\Services\Mail\GraphDelegatedAuth;
 use App\Services\Mail\ImapConnectionFactory;
+use DutchCodingCompany\FilamentSocialite\Events\Login as SocialiteLogin;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
@@ -69,6 +71,8 @@ class AppServiceProvider extends ServiceProvider
             config('services.msgraph.mode') === 'application' ? null : app(GraphDelegatedAuth::class),
         ));
         $this->app->bind(GraphDelegatedAuth::class, fn (): GraphDelegatedAuth => new GraphDelegatedAuth((array) config('services.msgraph')));
+
+        Event::listen(SocialiteLogin::class, StoreSocialiteProfile::class);
 
         Event::listen(
             SocialiteWasCalled::class,

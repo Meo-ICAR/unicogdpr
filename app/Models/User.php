@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Filament\Facades\Filament;
 use Filament\Models\Contracts\FilamentUser;
+use Filament\Models\Contracts\HasAvatar;
+use Filament\Models\Contracts\HasDefaultTenant;
 use Filament\Models\Contracts\HasTenants;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -18,11 +20,11 @@ use Illuminate\Support\Collection;
 
 // use App\Models\Company;
 
-class User extends Authenticatable implements FilamentUser, HasTenants
+class User extends Authenticatable implements FilamentUser, HasAvatar, HasDefaultTenant, HasTenants
 {
     use HasFactory, Notifiable;
 
-    protected $fillable = ['name', 'email', 'password', 'role', 'email_verified_at', 'remember_token', 'last_company_id', 'holding_id'];
+    protected $fillable = ['name', 'email', 'password', 'role', 'email_verified_at', 'remember_token', 'last_company_id', 'holding_id', 'whatsapp_number', 'cf', 'azure_id', 'microsoft_id'];
 
     protected $hidden = ['password', 'remember_token'];
 
@@ -75,6 +77,28 @@ class User extends Authenticatable implements FilamentUser, HasTenants
         }
 
         return Company::where('is_active', true)->get();
+    }
+
+    /**
+     * Al login riporta sull'ultima azienda su cui si stava lavorando; se non
+     * è più accessibile o attiva, Filament ricade sulla prima disponibile.
+     */
+    public function getDefaultTenant(Panel $panel): ?Model
+    {
+        if (! $this->last_company_id) {
+            return $this->getTenants($panel)->first();
+        }
+
+        return $this->getTenants($panel)->firstWhere('id', $this->last_company_id)
+            ?? $this->getTenants($panel)->first();
+    }
+
+    /**
+     * Immagine profilo dell'account Google/Microsoft collegato (se presente).
+     */
+    public function getFilamentAvatarUrl(): ?string
+    {
+        return $this->socialiteUsers()->whereNotNull('avatar')->latest('updated_at')->value('avatar');
     }
 
     public function canAccessTenant(Model $tenant): bool
