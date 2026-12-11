@@ -127,6 +127,7 @@ class DocumentGeneratorService
             'processor' => $processor,
             'date' => isset($options['date']) ? Carbon::parse($options['date']) : now(),
             'legalRepresentative' => $options['legal_representative'] ?? $this->legalRepresentativeName($company),
+            'specialClauses' => $options['special_clauses'] ?? [],
         ];
     }
 

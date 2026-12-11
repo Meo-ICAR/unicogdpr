@@ -9,7 +9,7 @@
     <div class="doc-subtitle">Accordo vincolante ai sensi dell'Art. 28, par. 3 Reg. (UE) 2016/679 collegato al Contratto di Collaborazione ex Art. 128-novies TUB</div>
 </div>
 <p><strong>TRA:</strong> <strong>{{ $company->name }}</strong>, con sede legale in {{ $company->address ?: $blank }}, C.F. e P.IVA {{ $company->vat_number ?: $blank }}, iscritta all'Elenco dei Mediatori Creditizi tenuto dall'OAM{{ $company->pec ? ', PEC '.$company->pec : '' }}, Email DPO: {{ $company->email_referee ?: $blank }}, in persona del Legale Rappresentante pro tempore {{ $legalRepresentative ?: $blank }} (di seguito, il "Preponente" o il "Titolare");</p>
-<p><strong>E:</strong> <strong>{{ $processor->name }}</strong>, con domicilio/sede in {{ $processor->address ?: $blank }}{{ filled($processor->vat_number) ? ', C.F. / P.IVA '.$processor->vat_number : '' }}, iscritto nella Sezione Collaboratori dell'Elenco tenuto dall'OAM al n. {{ $blank }}@if($processor->pec), PEC {{ $processor->pec }}@endif (di seguito, il "Collaboratore OAM" o il "Responsabile").</p>
+<p><strong>E:</strong> <strong>{{ $processor->name }}</strong>, con domicilio/sede in {{ $processor->address ?: $blank }}{{ filled($processor->vat_number) ? ', C.F. / P.IVA '.$processor->vat_number : '' }}, iscritto nella Sezione Collaboratori dell'Elenco tenuto dall'OAM{{ filled($processor->pec) ? ', PEC '.$processor->pec : '' }} (di seguito, il "Collaboratore OAM" o il "Responsabile").</p>
 <p>Premesso che: (a) tra le Parti intercorre un contratto di collaborazione/agenzia ai sensi dell'art. 128-<em>novies</em> del D.Lgs. 385/1993 (TUB) e del D.Lgs. 141/2010 avente ad oggetto l'attività di promozione e collocamento di contratti di finanziamento (mutui, prestiti personali, cessione del quinto/delegazione di pagamento) e prodotti assicurativi connessi esclusivamente per conto di {{ $company->name }}; (b) nello svolgimento di tale incarico, il Collaboratore OAM raccoglie presso la clientela, riceve tramite assegnazione dal Titolare (inclusi eventuali lead commerciali) e tratta dati personali anagrafici, reddituali, finanziari e particolari/giudiziari di titolarità esclusiva del Titolare; (c) ai sensi dell'art. 28 GDPR, il Titolare intende formalizzare la nomina del Collaboratore OAM quale Responsabile del trattamento unitamente alle Istruzioni Documentate (Documento C); tutto ciò premesso, le Parti convengono e stipulano quanto segue.</p>
 
 <h2>Art. 1 — Nomina ex Art. 28 GDPR, Oggetto e Durata</h2>
@@ -30,10 +30,17 @@
 <p><strong>3.1 Verifiche e audit:</strong> Il Responsabile consente al Titolare, al suo DPO, alle funzioni di controllo interno e alle Autorità di Vigilanza (OAM, Garante Privacy, Banca d'Italia) di effettuare verifiche documentali o ispezioni presso i propri uffici/punti operativi per accertare il rispetto del presente Atto e del Documento C.</p>
 <p><strong>3.2 Responsabilità e manleva:</strong> Il Responsabile risponde ai sensi dell'art. 82 GDPR dei danni causati da trattamenti effettuati in violazione del GDPR o in difformità dalle istruzioni impartite dal Titolare, manlevando il Titolare da ogni sanzione o pretesa risarcitoria derivante da raccolte illecite di dati, omessa consegna dell'informativa privacy o smarrimento colposo di documentazione dei clienti.</p>
 
+@if(!empty($specialClauses))
+<h2>Art. 3 bis — Clausole particolari</h2>
+@foreach($specialClauses as $clause)
+<p>{{ $clause }}</p>
+@endforeach
+@endif
+
 <h2>Art. 4 — Sottoscrizione delle Parti</h2>
 <table class="signatures-table" style="page-break-inside: avoid;">
     <tr>
-        <td><strong>Il Preponente / Titolare del Trattamento</strong><br>Società: {{ $company->name }}<br>Il Legale Rappresentante: {{ $legalRepresentative ?: $blank }}<br>Luogo e Data: {{ $date->format('d/m/Y') }}@include('documents._firma-titolare')<div class="signature-line">Timbro e firma del Titolare del Trattamento</div></td>
+        <td><strong>Il Preponente / Titolare del Trattamento</strong><br>Società: {{ $company->name }}<br>Il Legale Rappresentante: {{ $legalRepresentative ?: $blank }}<br>@include('documents._firma-titolare')<div class="signature-line">Timbro e firma del Titolare del Trattamento</div></td>
         <td><strong>Il Collaboratore OAM / Responsabile del Trattamento</strong><br>Il Collaboratore OAM: {{ $processor->name }}<br>Luogo e Data: ____________, ____/____/________<div class="signature-line">Timbro e firma per accettazione del Responsabile</div></td>
     </tr>
 </table>

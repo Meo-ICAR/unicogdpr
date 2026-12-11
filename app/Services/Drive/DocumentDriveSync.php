@@ -116,4 +116,19 @@ class DocumentDriveSync
 
         return $response->getBody()->getContents();
     }
+
+    /**
+     * Sostituisce il contenuto di un file Drive esistente (il service account
+     * può aggiornare i file ma non crearne di nuovi sulle cartelle personali).
+     */
+    public function replaceFileContents(string $fileId, string $contents, string $mimeType = 'application/pdf'): void
+    {
+        $this->service->files->update($fileId, new Drive\DriveFile, [
+            'data' => $contents,
+            'mimeType' => $mimeType,
+            'uploadType' => 'multipart',
+            'supportsAllDrives' => true,
+            'fields' => 'id',
+        ]);
+    }
 }

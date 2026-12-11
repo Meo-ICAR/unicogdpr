@@ -10,7 +10,7 @@
 </div>
 <p>
     <strong>Preponente / Titolare del Trattamento:</strong> {{ $company->name }}, sede legale in {{ $company->address ?: $blank }}, C.F. e P.IVA {{ $company->vat_number ?: $blank }}@if($company->pec), PEC {{ $company->pec }}@endif, iscritta all'Elenco dei Mediatori Creditizi tenuto dall'OAM, Email DPO: {{ $company->email_referee ?: $blank }}, in persona del Legale Rappresentante {{ $legalRepresentative ?: $blank }}<br>
-    <strong>Collaboratore OAM / Responsabile:</strong> {{ $processor->name }}, con domicilio/sede in {{ $processor->address ?: $blank }}{{ filled($processor->vat_number) ? ', C.F. / P.IVA '.$processor->vat_number : '' }}, iscritto nella Sezione Collaboratori dell'Elenco tenuto dall'OAM al n. {{ $blank }}@if($processor->pec), PEC {{ $processor->pec }}@endif<br>
+    <strong>Collaboratore OAM / Responsabile:</strong> {{ $processor->name }}, con domicilio/sede in {{ $processor->address ?: $blank }}{{ filled($processor->vat_number) ? ', C.F. / P.IVA '.$processor->vat_number : '' }}, iscritto nella Sezione Collaboratori dell'Elenco tenuto dall'OAM{{ filled($processor->pec) ? ', PEC '.$processor->pec : '' }}<br>
     <strong>Attività oggetto di istruzioni:</strong> Promozione commerciale, ricontatto lead assegnati, raccolta documentazione anagrafica/reddituale/assicurativa della clientela, identificazione adeguata verifica antiriciclaggio (D.Lgs. 231/2007) e caricamento pratiche sui sistemi aziendali del Titolare
 </p>
 
@@ -31,10 +31,17 @@
 <p><strong>2.5 Canale ufficiale per notifiche Data Breach (entro 24 ore):</strong> Qualora il Collaboratore OAM subisca o rilevi un incidente di sicurezza o una violazione dei dati personali (es. furto o smarrimento di smartphone/PC aziendale, sottrazione o smarrimento di una borsa/fascicolo cartaceo contenente documenti dei clienti, invio di una pratica al destinatario sbagliato o sospetto furto di credenziali), deve informare il Titolare senza ingiustificato ritardo, ed entro e non oltre 24 ore dalla scoperta, contestualmente via PEC{{ $company->pec ? ' a '.$company->pec : '' }} e via email al DPO {{ $company->email_referee ?: $blank }}, indicando nell'oggetto <em>"URGENTE - NOTIFICA DATA BREACH ART. 33 GDPR - COLLABORATORE OAM"</em>.</p>
 <p><strong>2.6 Esercizio dei diritti degli interessati e cessazione del rapporto:</strong> Ogni richiesta di accesso, rettifica o cancellazione ricevuta da un cliente va inoltrata entro 24 ore al DPO ({{ $company->email_referee ?: $blank }}). Alla cessazione della collaborazione OAM, il Collaboratore restituisce entro 5 giorni ogni fascicolo cartaceo e cancella definitivamente dai propri dispositivi ogni file relativo a clienti o lead del Titolare.</p>
 
+@if(!empty($specialClauses))
+<h2>2 bis. Clausole particolari</h2>
+@foreach($specialClauses as $clause)
+<p>{{ $clause }}</p>
+@endforeach
+@endif
+
 <h2>3. Sottoscrizione e Accettazione</h2>
 <table class="signatures-table" style="page-break-inside: avoid;">
     <tr>
-        <td><strong>Il Preponente / Titolare del Trattamento</strong><br>Società: {{ $company->name }}<br>Il Legale Rappresentante: {{ $legalRepresentative ?: $blank }}<br>Luogo e Data: {{ $date->format('d/m/Y') }}@include('documents._firma-titolare')<div class="signature-line">Timbro e firma del Titolare del Trattamento</div></td>
+        <td><strong>Il Preponente / Titolare del Trattamento</strong><br>Società: {{ $company->name }}<br>Il Legale Rappresentante: {{ $legalRepresentative ?: $blank }}<br>@include('documents._firma-titolare')<div class="signature-line">Timbro e firma del Titolare del Trattamento</div></td>
         <td><strong>Il Collaboratore OAM / Responsabile del Trattamento</strong><br>Il Collaboratore OAM: {{ $processor->name }}<br>Luogo e Data: ____________, ____/____/________<div class="signature-line">Timbro e firma per accettazione del Responsabile</div></td>
     </tr>
 </table>

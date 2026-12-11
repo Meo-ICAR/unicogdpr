@@ -199,4 +199,20 @@ class OamCollaboratorDocumentsTest extends TestCase
         $html2 = $this->renderedHtml(fn () => app(DocumentGeneratorService::class)->generateNominaResponsabileEsterno($processor2, ['software' => true]));
         $this->assertStringContainsString('Elenco dei Mediatori Creditizi', $html2);
     }
+
+    public function test_oam_collaborator_documents_show_special_clauses_only_when_given(): void
+    {
+        $company = Company::factory()->create();
+        $processor = ExternalProcessor::create(['company_id' => $company->id, 'name' => 'Mario Bianchi (agente)', 'processing_description' => 'Collaboratore della rete OAM: promozione finanziamenti']);
+        $generator = app(DocumentGeneratorService::class);
+
+        $with = $this->renderedHtml(fn () => $generator->generateNominaResponsabileEsterno($processor, ['special_clauses' => ['Clausola di prova sul CRM proprio.']]));
+        $without = $this->renderedHtml(fn () => $generator->generateNominaResponsabileEsterno($processor));
+        $instructions = $this->renderedHtml(fn () => $generator->generateIstruzioniResponsabile($processor, ['special_clauses' => ['Clausola di prova sul CRM proprio.']]));
+
+        $this->assertStringContainsString('Clausole particolari', $with);
+        $this->assertStringContainsString('Clausola di prova sul CRM proprio.', $with);
+        $this->assertStringContainsString('Clausola di prova sul CRM proprio.', $instructions);
+        $this->assertStringNotContainsString('Clausole particolari', $without);
+    }
 }

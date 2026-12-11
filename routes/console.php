@@ -35,4 +35,6 @@ Schedule::command('mail:health-check')->everySixHours();
 // Import dalla suite (ruoli, organigramma, agenti, banche): ogni domenica notte
 Schedule::command('suite:import')->weeklyOn(0, '03:30')->withoutOverlapping();
 
+Schedule::command('nomine:scan-signed')->hourly()->withoutOverlapping();
+
 Schedule::command('mail:check-graph-secret')->dailyAt('08:15');

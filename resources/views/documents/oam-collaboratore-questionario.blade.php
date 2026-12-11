@@ -28,7 +28,7 @@
 </div>
 <p>
     <strong>Preponente / Titolare del Trattamento:</strong> {{ $company->name }}, sede legale in {{ $company->address ?: $blank }}, C.F. e P.IVA {{ $company->vat_number ?: $blank }}@if($company->pec), PEC {{ $company->pec }}@endif, iscritta all'Elenco dei Mediatori Creditizi tenuto dall'OAM, Email DPO: {{ $company->email_referee ?: $blank }}, in persona del Legale Rappresentante {{ $legalRepresentative ?: $blank }}<br>
-    <strong>Collaboratore OAM / Responsabile:</strong> {{ $processor->name }}, con domicilio/sede in {{ $processor->address ?: $blank }}{{ filled($processor->vat_number) ? ', C.F. / P.IVA '.$processor->vat_number : '' }}, iscritto nella Sezione Collaboratori dell'Elenco tenuto dall'OAM al n. {{ $blank }}@if($processor->pec), PEC {{ $processor->pec }}@endif
+    <strong>Collaboratore OAM / Responsabile:</strong> {{ $processor->name }}, con domicilio/sede in {{ $processor->address ?: $blank }}{{ filled($processor->vat_number) ? ', C.F. / P.IVA '.$processor->vat_number : '' }}, iscritto nella Sezione Collaboratori dell'Elenco tenuto dall'OAM{{ filled($processor->pec) ? ', PEC '.$processor->pec : '' }}
 </p>
 <p><strong>Istruzioni per la compilazione:</strong> Il Collaboratore compila integralmente le sezioni seguenti e restituisce il questionario sottoscritto, allegando le evidenze richieste ai fini della valutazione preventiva ex art. 28, par. 1 GDPR.</p>
 @foreach($sections as $title => $rows)
