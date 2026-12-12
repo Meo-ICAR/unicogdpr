@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Unico\Core\Support\CodiceFiscale;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
@@ -21,7 +22,7 @@ class Employee extends Model implements Anonymizable
     protected $fillable = [
         'company_id', 'user_id', 'employee_type_id', 'branch_id', 'coordinated_by_id',
         'smart_working_mode',
-        'first_name', 'last_name', 'tax_code', 'email', 'pec', 'phone', 'department',
+        'first_name', 'last_name', 'tax_code', 'birth_date', 'birth_place', 'email', 'pec', 'phone', 'department',
         'job_title', 'is_active', 'oam_code', 'oam_at', 'oam_name', 'oam_dismissed_at',
         'ivass_code', 'ivass_at', 'numero_iscrizione_rui', 'supervisor_type',
         'hired_at', 'terminated_at', 'anonymized_at', 'employee_roles',
@@ -30,6 +31,22 @@ class Employee extends Model implements Anonymizable
         'extra_eu_transfer', 'security_measures', 'privacy_data',
         'is_structure', 'is_ghost', 'is_external', 'source_system', 'source_id', 'created_by', 'updated_by', 'deleted_by',
     ];
+
+    protected static function booted(): void
+    {
+        // Data e luogo di nascita si ricavano dal codice fiscale (routine condivisa di unico-core).
+        static::saving(function (self $employee): void {
+            if (! $employee->tax_code || ! ($employee->isDirty('tax_code') || ! $employee->birth_date)) {
+                return;
+            }
+
+            $info = CodiceFiscale::parse($employee->tax_code);
+            if ($info) {
+                $employee->birth_date = \DateTime::createFromFormat('d/m/Y', $info['birth_date'])->format('Y-m-d');
+                $employee->birth_place = $info['place'];
+            }
+        });
+    }
 
     /** Ruoli del Titolare / legale rappresentante: non ricevono la nomina a incaricato (il Titolare non nomina sé stesso). */
     public const TITOLARE_ROLES = ['amministratore delegato', 'amministratore', 'titolare'];
@@ -45,6 +62,7 @@ class Employee extends Model implements Anonymizable
         'is_ghost' => 'boolean',
         'is_external' => 'boolean',
         'smart_working_mode' => SmartWorkingMode::class,
+        'birth_date' => 'date',
         'oam_at' => 'date',
         'ivass_at' => 'date',
         'oam_dismissed_at' => 'date',
