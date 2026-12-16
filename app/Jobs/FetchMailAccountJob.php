@@ -141,6 +141,13 @@ class FetchMailAccountJob implements ShouldQueue
 
             $this->storeAttachments($message, $email);
 
+            // Le PEC arrivano in una busta di trasporto: il testo vero è nell'allegato postacert.eml, disponibile solo ora.
+            if ($classifier->isPecEnvelope($email)) {
+                $classification = $classifier->classify($email);
+                $email->classification = $classification;
+                $email->save();
+            }
+
             $imported++;
 
             if ($this->shouldCreateDsar($classification)) {

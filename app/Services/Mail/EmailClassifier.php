@@ -42,6 +42,9 @@ class EmailClassifier
         EmailClassification::DsarObjection->value => [
             '/\boppos\w* al trattamento\b/iu',
             '/\bmi oppongo\b/iu',
+            '/\bnon (?:inoltrare|inviare|mandare|spedire|contattarmi)\b.{0,60}\b(?:comunicazion\w*|email|mail|messaggi)\b/iu',
+            '/\b(?:annullament\w*|disiscrizion\w*|disdetta)\b.{0,20}\b(?:iscrizione|newsletter)\b/iu',
+            '/\b(?:unsubscribe|opt[- ]?out)\b/i',
             '/\bobjection to processing\b/i',
             '/\bart\.?\s*21\b(?![.,]\d)/i',
         ],
@@ -84,6 +87,11 @@ class EmailClassifier
     {
         $subject = @iconv_mime_decode((string) $email->subject, ICONV_MIME_DECODE_CONTINUE_ON_ERROR, 'UTF-8') ?: (string) $email->subject;
         $haystack = trim($subject.' '.strip_tags($email->body_text ?: $email->body_html ?? ''));
+        $isPecEnvelope = $this->isPecEnvelope($email);
+
+        if ($isPecEnvelope) {
+            $haystack = trim($haystack.' '.$this->pecInnerText($email));
+        }
 
         if ($haystack === '') {
             return EmailClassification::Other;
@@ -93,7 +101,7 @@ class EmailClassifier
             return EmailClassification::Bounce;
         }
 
-        if ($this->looksLikeProviderNotification($email, $haystack)) {
+        if (! $isPecEnvelope && $this->looksLikeProviderNotification($email, $haystack)) {
             return EmailClassification::ProviderNotification;
         }
 
@@ -115,6 +123,46 @@ class EmailClassifier
         }
 
         return EmailClassification::Other;
+    }
+
+    /**
+     * Busta di trasporto PEC (es. "POSTA CERTIFICATA: …" di Aruba): il messaggio vero è nell'allegato postacert.eml.
+     */
+    public function isPecEnvelope(IncomingEmail $email): bool
+    {
+        return str_starts_with(strtolower((string) $email->from_email), 'posta-certificata@')
+            || (bool) preg_match('/^(?:posta certificata|avviso di)\s*:/i', trim((string) $email->subject));
+    }
+
+    /**
+     * Testo del messaggio originale contenuto nell'allegato postacert.eml (parti text/plain decodificate).
+     */
+    private function pecInnerText(IncomingEmail $email): string
+    {
+        $media = $email->exists ? $email->getMedia('email_attachments')->firstWhere('file_name', 'postacert.eml') : null;
+
+        if (! $media || ! is_readable($media->getPath())) {
+            return '';
+        }
+
+        $raw = (string) file_get_contents($media->getPath());
+        $text = '';
+
+        if (preg_match_all('/Content-Type:\s*text\/plain[^\r\n]*(?:\r?\n[ \t][^\r\n]*)*\r?\n((?:[A-Za-z-]+:[^\r\n]*(?:\r?\n[ \t][^\r\n]*)*\r?\n)*)\r?\n(.*?)(?=\r?\n--|\z)/is', $raw, $parts, PREG_SET_ORDER)) {
+            foreach ($parts as $part) {
+                $body = $part[2];
+
+                if (preg_match('/Content-Transfer-Encoding:\s*quoted-printable/i', $part[1])) {
+                    $body = quoted_printable_decode($body);
+                } elseif (preg_match('/Content-Transfer-Encoding:\s*base64/i', $part[1])) {
+                    $body = (string) base64_decode($body);
+                }
+
+                $text .= ' '.$body;
+            }
+        }
+
+        return trim((string) preg_replace('/\s+/', ' ', mb_convert_encoding($text, 'UTF-8', 'UTF-8')));
     }
 
     private function looksLikeBounce(IncomingEmail $email, string $haystack): bool
