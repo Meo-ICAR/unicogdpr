@@ -82,7 +82,7 @@ class FetchMailAccountJob implements ShouldQueue
             ? $account->last_synced_at->copy()->subDays(config('gdpr.fetch.overlap_days', 2))
             : now()->subDays(config('gdpr.fetch.initial_days', 30));
 
-        $messages = $client->getFolder('INBOX')->messages()->since($since)->get();
+        $messages = $client->getFolder('INBOX')->messages()->since($since)->setFetchBody(false)->get();
 
         $imported = 0;
         $dsarCreated = 0;
@@ -110,6 +110,9 @@ class FetchMailAccountJob implements ShouldQueue
             if ($existing) {
                 continue;
             }
+
+            // Si scaricano prima solo le intestazioni: corpo e allegati dei soli messaggi nuovi, uno alla volta (evita di esaurire la memoria su caselle grandi).
+            $message->parseBody();
 
             $references = implode(' ', array_map(
                 fn ($r) => $this->normalizeId((string) $r),

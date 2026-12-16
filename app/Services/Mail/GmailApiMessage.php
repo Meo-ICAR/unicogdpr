@@ -17,6 +17,14 @@ class GmailApiMessage
 {
     public function __construct(private readonly Message $message) {}
 
+    /**
+     * Compatibilità con webklex/php-imap: il messaggio è già completo.
+     */
+    public function parseBody(): static
+    {
+        return $this;
+    }
+
     public function setFlag(array|string $flag): bool
     {
         return true;

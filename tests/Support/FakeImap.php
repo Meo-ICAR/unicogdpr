@@ -60,6 +60,11 @@ class FakeImapQuery
         return $this;
     }
 
+    public function setFetchBody(bool $fetch): self
+    {
+        return $this;
+    }
+
     public function get(): Collection
     {
         return collect($this->messages);
@@ -117,6 +122,11 @@ class FakeImapMessage
     public function getSubject(): string
     {
         return $this->subject;
+    }
+
+    public function parseBody(): static
+    {
+        return $this;
     }
 
     public function getTextBody(): string

@@ -5,6 +5,7 @@ namespace App\Services\Mail;
 use App\Models\MailAccount;
 use Carbon\Carbon;
 use DateTimeInterface;
+use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
@@ -31,6 +32,14 @@ class GmailApiMessageQuery
         private readonly MailAccount $account,
         private readonly string $folder,
     ) {}
+
+    /**
+     * Compatibilità con la query di webklex/php-imap: il corpo è già scaricato con il messaggio.
+     */
+    public function setFetchBody(bool $fetch): static
+    {
+        return $this;
+    }
 
     public function since(DateTimeInterface|string $date): static
     {
@@ -107,7 +116,7 @@ class GmailApiMessageQuery
         return implode(' ', $parts);
     }
 
-    private function request(): \Illuminate\Http\Client\PendingRequest
+    private function request(): PendingRequest
     {
         return Http::withToken((string) $this->account->access_token)->timeout(30);
     }
