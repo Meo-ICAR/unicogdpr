@@ -28,10 +28,15 @@ class ImapConnectionFactory implements ImapConnector
      * Restituisce un client IMAP configurato ma NON connesso: la connessione
      * resta responsabilità del chiamante.
      */
-    public function make(MailAccount $account): Client
+    public function make(MailAccount $account): object
     {
         if ($account->auth_type === 'oauth2') {
             $this->refreshTokenIfNeeded($account);
+
+            // Gmail: lettura via Gmail API con scope gmail.readonly (niente IMAP / mail.google.com).
+            if (($account->provider ?: 'google') === 'google') {
+                return new GmailApiClient($account);
+            }
         }
 
         return $this->clientManager->make([

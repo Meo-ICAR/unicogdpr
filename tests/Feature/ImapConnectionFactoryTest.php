@@ -27,7 +27,7 @@ class ImapConnectionFactoryTest extends TestCase
 
     public function test_refreshes_expired_oauth_token_via_socialite(): void
     {
-        $account = MailAccount::factory()->oauth('google')->create();
+        $account = MailAccount::factory()->oauth('github')->create();
 
         $driver = Mockery::mock();
         $driver->shouldReceive('stateless')->andReturnSelf();
@@ -36,7 +36,7 @@ class ImapConnectionFactoryTest extends TestCase
             ->with('stored-refresh-token')
             ->andReturn(new Token('new-access-token', 'new-refresh-token', 3600, []));
 
-        Socialite::shouldReceive('driver')->once()->with('google')->andReturn($driver);
+        Socialite::shouldReceive('driver')->once()->with('github')->andReturn($driver);
 
         (new ImapConnectionFactory)->refreshTokenIfNeeded($account);
 

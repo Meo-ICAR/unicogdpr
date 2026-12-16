@@ -44,7 +44,8 @@ class GoogleMailOAuthTest extends TestCase
         parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
 
         $this->assertStringStartsWith('https://accounts.google.com/o/oauth2/v2/auth', $url);
-        $this->assertStringContainsString('https://mail.google.com/', $query['scope']);
+        $this->assertStringContainsString('https://www.googleapis.com/auth/gmail.readonly', $query['scope']);
+        $this->assertStringNotContainsString('https://mail.google.com/', $query['scope']);
         $this->assertSame('offline', $query['access_type']);
         $this->assertSame('consent', $query['prompt']);
         $this->assertSame('privacy@lead2com.co', $query['login_hint']);

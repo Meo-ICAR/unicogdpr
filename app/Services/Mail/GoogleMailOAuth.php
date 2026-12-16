@@ -13,7 +13,7 @@ use RuntimeException;
  */
 class GoogleMailOAuth
 {
-    public const SCOPES = 'https://mail.google.com/ openid email';
+    public const SCOPES = 'https://www.googleapis.com/auth/gmail.readonly openid email';
 
     public static function redirectUri(): string
     {
