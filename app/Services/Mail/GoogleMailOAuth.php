@@ -9,7 +9,8 @@ use RuntimeException;
 /**
  * Collegamento di una casella Gmail / Google Workspace con OAuth 2.0 (codice di autorizzazione, accesso offline):
  * l'utente accede con la casella, Google restituisce un access token e un refresh token salvati cifrati.
- * L'IMAP con password (anche per app) non è più garantito da Google; si usa XOAUTH2 con lo scope https://mail.google.com/.
+ * La lettura usa lo scope https://www.googleapis.com/auth/gmail.readonly (scope ristretto: l'app richiede la verifica Google).
+ * Il flusso usa `state` anti-CSRF e PKCE (S256).
  */
 class GoogleMailOAuth
 {
@@ -20,8 +21,16 @@ class GoogleMailOAuth
         return (string) (config('services.google.mail_redirect') ?: url('/mail-oauth/google/callback'));
     }
 
-    public function authorizationUrl(MailAccount $account, string $state): string
+    /** Genera il code_verifier PKCE (RFC 7636): 64 caratteri casuali, alfabeto unreserved. */
+    public static function newCodeVerifier(): string
     {
+        return rtrim(strtr(base64_encode(random_bytes(48)), '+/', '-_'), '=');
+    }
+
+    public function authorizationUrl(MailAccount $account, string $state, string $codeVerifier): string
+    {
+        $codeChallenge = rtrim(strtr(base64_encode(hash('sha256', $codeVerifier, true)), '+/', '-_'), '=');
+
         return 'https://accounts.google.com/o/oauth2/v2/auth?'.http_build_query([
             'client_id' => $this->clientId(),
             'response_type' => 'code',
@@ -31,17 +40,20 @@ class GoogleMailOAuth
             'prompt' => 'consent',
             'login_hint' => $account->email_address,
             'state' => $state,
+            'code_challenge' => $codeChallenge,
+            'code_challenge_method' => 'S256',
         ]);
     }
 
     /** Scambia il codice con i token e li salva sulla casella; rifiuta se l'utente ha acceduto con un altro indirizzo. */
-    public function complete(MailAccount $account, string $code): void
+    public function complete(MailAccount $account, string $code, string $codeVerifier): void
     {
         $response = Http::asForm()->timeout(20)->post('https://oauth2.googleapis.com/token', [
             'client_id' => $this->clientId(),
             'client_secret' => $this->clientSecret(),
             'grant_type' => 'authorization_code',
             'code' => $code,
+            'code_verifier' => $codeVerifier,
             'redirect_uri' => self::redirectUri(),
         ]);
 

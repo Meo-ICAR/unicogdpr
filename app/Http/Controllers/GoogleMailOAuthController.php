@@ -19,9 +19,10 @@ class GoogleMailOAuthController extends Controller
         abort_unless($request->user()->canAccessTenant($account->company), 403);
 
         $state = Str::random(40);
-        $request->session()->put('google_mail_oauth', ['state' => $state, 'account_id' => $account->id]);
+        $codeVerifier = GoogleMailOAuth::newCodeVerifier();
+        $request->session()->put('google_mail_oauth', ['state' => $state, 'account_id' => $account->id, 'code_verifier' => $codeVerifier]);
 
-        return redirect()->away($oauth->authorizationUrl($account, $state));
+        return redirect()->away($oauth->authorizationUrl($account, $state, $codeVerifier));
     }
 
     /** Ritorno da Google: scambia il codice con i token, poi torna all'elenco delle caselle. */
@@ -48,7 +49,7 @@ class GoogleMailOAuthController extends Controller
         }
 
         try {
-            $oauth->complete($account, (string) $request->query('code'));
+            $oauth->complete($account, (string) $request->query('code'), (string) ($pending['code_verifier'] ?? ''));
         } catch (\Throwable $e) {
             Notification::make()->danger()->title('Collegamento non riuscito')->body($e->getMessage())->persistent()->send();
 

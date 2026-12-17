@@ -40,7 +40,7 @@ class GoogleMailOAuthTest extends TestCase
 
     public function test_authorization_url_requests_mail_scope_offline_access_and_consent(): void
     {
-        $url = app(GoogleMailOAuth::class)->authorizationUrl($this->account(), 'stato-1');
+        $url = app(GoogleMailOAuth::class)->authorizationUrl($this->account(), 'stato-1', 'verifier-di-prova');
         parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
 
         $this->assertStringStartsWith('https://accounts.google.com/o/oauth2/v2/auth', $url);
@@ -48,6 +48,8 @@ class GoogleMailOAuthTest extends TestCase
         $this->assertStringNotContainsString('https://mail.google.com/', $query['scope']);
         $this->assertSame('offline', $query['access_type']);
         $this->assertSame('consent', $query['prompt']);
+        $this->assertSame('S256', $query['code_challenge_method']);
+        $this->assertSame(rtrim(strtr(base64_encode(hash('sha256', 'verifier-di-prova', true)), '+/', '-_'), '='), $query['code_challenge']);
         $this->assertSame('privacy@lead2com.co', $query['login_hint']);
         $this->assertSame('https://unicogdpr.test/mail-oauth/google/callback', $query['redirect_uri']);
     }
@@ -57,7 +59,7 @@ class GoogleMailOAuthTest extends TestCase
         Http::fake(['oauth2.googleapis.com/*' => Http::response(['access_token' => 'acc-1', 'refresh_token' => 'ref-1', 'expires_in' => 3600, 'id_token' => $this->idToken('Privacy@lead2com.co')])]);
         $account = $this->account();
 
-        app(GoogleMailOAuth::class)->complete($account, 'codice');
+        app(GoogleMailOAuth::class)->complete($account, 'codice', 'verifier');
 
         $account->refresh();
         $this->assertSame('oauth2', $account->auth_type);
@@ -72,7 +74,7 @@ class GoogleMailOAuthTest extends TestCase
         $account = $this->account();
 
         try {
-            app(GoogleMailOAuth::class)->complete($account, 'codice');
+            app(GoogleMailOAuth::class)->complete($account, 'codice', 'verifier');
             $this->fail('Doveva rifiutare un altro utente.');
         } catch (RuntimeException $e) {
             $this->assertStringContainsString('altro@lead2com.co', $e->getMessage());
@@ -87,7 +89,7 @@ class GoogleMailOAuthTest extends TestCase
 
         $this->expectExceptionMessage('refresh token');
 
-        app(GoogleMailOAuth::class)->complete($this->account(), 'codice');
+        app(GoogleMailOAuth::class)->complete($this->account(), 'codice', 'verifier');
     }
 
     public function test_imap_factory_refreshes_an_expired_google_token(): void
