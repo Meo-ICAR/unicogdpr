@@ -47,8 +47,8 @@ class CompanyAdminPanelProvider extends PanelProvider
             ->tenant(Company::class)
             ->homeUrl(fn () => url('/portale'))
             ->brandName('UnicoGDPR — Portale Azienda')
-            ->brandLogo(asset('brand/logos/unico-gdpr.jpg'))
-            ->brandLogoHeight('5rem')
+            ->brandLogo(asset('brand/logos/unico-gdpr.png'))
+            ->brandLogoHeight('3.5rem')
             ->favicon(asset('brand/icons/unico-gdpr-64.png'))
             ->colors([
                 'primary' => Color::Sky,
