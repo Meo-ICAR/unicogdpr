@@ -19,6 +19,7 @@ class CompanyForm
             ->components([
                 // ── 1. Dati Anagrafici e Fiscali ─────────────────────────────
                 Section::make('Dati Anagrafici e Fiscali')
+                    ->columnSpanFull()
                     ->icon('heroicon-o-building-office-2')
                     ->columns(2)
                     ->schema([
@@ -69,6 +70,19 @@ class CompanyForm
                             ->placeholder('Es. +39 02 1234567')
                             ->maxLength(50),
 
+                        TextInput::make('pec')
+                            ->label('Indirizzo PEC Ufficiale')
+                            ->email()
+                            ->placeholder('azienda@pec.it')
+                            ->maxLength(255),
+
+                        TextInput::make('email')
+                            ->label('Email DPO / Privacy')
+                            ->email()
+                            ->placeholder('dpo@azienda.it')
+                            ->helperText('Contatto privacy riportato nei documenti generati (informativa, procedure).')
+                            ->maxLength(255),
+
                         Toggle::make('is_active')
                             ->label('Cliente Attivo')
                             ->helperText('Disattiva per marcare come lead/prospect non ancora cliente')
@@ -82,6 +96,7 @@ class CompanyForm
 
                 // ── 2. Costi e Fatturazione ───────────────────────────────────
                 Section::make('Costi e Fatturazione')
+                    ->columnSpanFull()
                     ->icon('heroicon-o-banknotes')
                     ->columns(2)
                     ->schema([
@@ -129,6 +144,7 @@ class CompanyForm
 
                 // ── 3. Figure Aziendali e Referenti ──────────────────────────
                 Section::make('Figure Aziendali e Referenti')
+                    ->columnSpanFull()
                     ->icon('heroicon-o-user-group')
                     ->columns(2)
                     ->schema([
@@ -163,111 +179,6 @@ class CompanyForm
                             ->label('Email Referente IT')
                             ->email()
                             ->placeholder('it@azienda.it')
-                            ->maxLength(255),
-                    ]),
-
-                // ── 4. Canale PEC Ufficiale & IMAP ───────────────────────────
-                // @deprecated I parametri IMAP qui sotto non vengono più usati dal fetch:
-                // configura le caselle in "Configurazione & Tabellari › Caselle di posta (IMAP)".
-                // Restano solo per compatibilità con i dati storici.
-                Section::make('Canale PEC Ufficiale & IMAP')
-                    ->icon('heroicon-o-shield-check')
-                    ->description('Deprecato: gestisci host, credenziali e OAuth nella sezione "Caselle di posta (IMAP)". Qui resta solo l\'indirizzo PEC di riferimento.')
-                    ->columns(2)
-                    ->schema([
-                        TextInput::make('pec')
-                            ->label('Indirizzo PEC Ufficiale')
-                            ->email()
-                            ->placeholder('azienda@pec.it')
-                            ->maxLength(255)
-                            ->columnSpanFull(),
-
-                        Toggle::make('pec_imap_is_active')
-                            ->label('Abilita Ricezione Automatica PEC (IMAP)')
-                            ->helperText('Monitora e archivia le comunicazioni PEC in ingresso per le istanze GDPR')
-                            ->default(false)
-                            ->columnSpanFull(),
-
-                        TextInput::make('pec_imap_host')
-                            ->label('Host IMAP PEC')
-                            ->placeholder('es. imaps.pec.aruba.it')
-                            ->maxLength(255),
-
-                        TextInput::make('pec_imap_port')
-                            ->label('Porta IMAP PEC')
-                            ->numeric()
-                            ->default(993),
-
-                        Select::make('pec_imap_encryption')
-                            ->label('Crittografia IMAP PEC')
-                            ->options([
-                                'ssl' => 'SSL / TLS (Porta 993)',
-                                'tls' => 'STARTTLS (Porta 143/587)',
-                                'none' => 'Nessuna crittografia',
-                            ])
-                            ->default('ssl'),
-
-                        TextInput::make('pec_imap_username')
-                            ->label('Username IMAP PEC')
-                            ->placeholder('azienda@pec.it')
-                            ->maxLength(255),
-
-                        TextInput::make('pec_imap_password')
-                            ->label('Password IMAP PEC')
-                            ->password()
-                            ->revealable()
-                            ->maxLength(255),
-                    ]),
-
-                // ── 5. Email Ordinaria & IMAP ────────────────────────────────
-                // @deprecated Vedi nota alla sezione PEC: la configurazione IMAP attiva
-                // vive ora nella risorsa "Caselle di posta (IMAP)".
-                Section::make('Email DPO Ordinaria & Configurazione IMAP')
-                    ->icon('heroicon-o-envelope')
-                    ->description('Deprecato: la sincronizzazione automatica usa la sezione "Caselle di posta (IMAP)". Qui resta solo l\'email DPO di riferimento.')
-                    ->columns(2)
-                    ->schema([
-                        TextInput::make('email')
-                            ->label('Email DPO / Privacy Ordinaria')
-                            ->email()
-                            ->placeholder('dpo@azienda.it')
-                            ->maxLength(255)
-                            ->columnSpanFull(),
-
-                        Toggle::make('imap_is_active')
-                            ->label('Abilita Ricezione Automatica Email (IMAP)')
-                            ->helperText('Abilita la sincronizzazione automatica dei messaggi per la casella DPO')
-                            ->default(false)
-                            ->columnSpanFull(),
-
-                        TextInput::make('imap_host')
-                            ->label('Host IMAP')
-                            ->placeholder('es. imap.gmail.com')
-                            ->maxLength(255),
-
-                        TextInput::make('imap_port')
-                            ->label('Porta IMAP')
-                            ->numeric()
-                            ->default(993),
-
-                        Select::make('imap_encryption')
-                            ->label('Crittografia IMAP')
-                            ->options([
-                                'ssl' => 'SSL / TLS (Porta 993)',
-                                'tls' => 'STARTTLS (Porta 143/587)',
-                                'none' => 'Nessuna crittografia',
-                            ])
-                            ->default('ssl'),
-
-                        TextInput::make('imap_username')
-                            ->label('Username IMAP')
-                            ->placeholder('dpo@azienda.it')
-                            ->maxLength(255),
-
-                        TextInput::make('imap_password')
-                            ->label('Password / App Password IMAP')
-                            ->password()
-                            ->revealable()
                             ->maxLength(255),
                     ]),
             ]);
