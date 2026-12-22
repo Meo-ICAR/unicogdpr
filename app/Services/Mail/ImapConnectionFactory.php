@@ -30,6 +30,11 @@ class ImapConnectionFactory implements ImapConnector
      */
     public function make(MailAccount $account): object
     {
+        // Microsoft 365 con permesso applicativo Mail.Read limitato alla casella: niente token utente da rinnovare.
+        if ($account->auth_type === MailAccount::AUTH_GRAPH_APPLICATION) {
+            return new GraphApiClient($account, GraphApplicationAuth::fromConfig($account->company?->microsoft_tenant_id));
+        }
+
         if ($account->auth_type === 'oauth2') {
             $this->refreshTokenIfNeeded($account);
 

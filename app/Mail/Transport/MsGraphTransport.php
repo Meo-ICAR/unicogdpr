@@ -3,10 +3,9 @@
 namespace App\Mail\Transport;
 
 use App\Models\MailSendLog;
+use App\Services\Mail\GraphApplicationAuth;
 use App\Services\Mail\GraphDelegatedAuth;
 use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Sleep;
 use Symfony\Component\Mailer\Exception\TransportException;
@@ -70,7 +69,7 @@ class MsGraphTransport extends AbstractTransport
 
             if ($response->status() === 401 && ! $refreshedToken) {
                 $this->delegated?->invalidate();
-                Cache::forget($this->tokenCacheKey());
+                $this->applicationAuth()->forget();
                 $refreshedToken = true;
 
                 continue;
@@ -88,7 +87,7 @@ class MsGraphTransport extends AbstractTransport
                 continue;
             }
 
-            throw new TransportException($this->errorMessage($response));
+            throw new TransportException(GraphApplicationAuth::errorMessage($response));
         }
     }
 
@@ -164,37 +163,16 @@ class MsGraphTransport extends AbstractTransport
             }
         }
 
-        return (string) (Cache::get($this->tokenCacheKey()) ?: $this->requestToken());
+        try {
+            return $this->applicationAuth()->accessToken();
+        } catch (\RuntimeException $exception) {
+            throw new TransportException($exception->getMessage(), 0, $exception);
+        }
     }
 
-    private function requestToken(): string
+    private function applicationAuth(): GraphApplicationAuth
     {
-        foreach (['tenant_id', 'client_id', 'client_secret'] as $key) {
-            if (blank($this->config[$key] ?? null)) {
-                throw new TransportException("Configurazione Microsoft Graph incompleta: manca {$key} (services.msgraph).");
-            }
-        }
-
-        $response = Http::asForm()->timeout(30)->post("https://login.microsoftonline.com/{$this->config['tenant_id']}/oauth2/v2.0/token", [
-            'grant_type' => 'client_credentials',
-            'client_id' => $this->config['client_id'],
-            'client_secret' => $this->config['client_secret'],
-            'scope' => 'https://graph.microsoft.com/.default',
-        ]);
-
-        if (! $response->successful() || blank($response->json('access_token'))) {
-            throw new TransportException('Token Microsoft Graph non ottenuto: '.$this->errorMessage($response));
-        }
-
-        $token = (string) $response->json('access_token');
-        Cache::put($this->tokenCacheKey(), $token, max(60, (int) $response->json('expires_in', 3600) - 120));
-
-        return $token;
-    }
-
-    private function tokenCacheKey(): string
-    {
-        return 'msgraph.token.'.md5((string) ($this->config['tenant_id'] ?? '').(string) ($this->config['client_id'] ?? ''));
+        return new GraphApplicationAuth($this->config);
     }
 
     private function mailbox(): string
@@ -206,16 +184,6 @@ class MsGraphTransport extends AbstractTransport
         }
 
         return $mailbox;
-    }
-
-    private function errorMessage(Response $response): string
-    {
-        $error = $response->json('error');
-        $detail = is_array($error)
-            ? trim(($error['code'] ?? '').': '.($error['message'] ?? ''), ': ')
-            : (string) ($response->json('error_description') ?: $response->reason());
-
-        return "Microsoft Graph HTTP {$response->status()}: {$detail}";
     }
 
     /**

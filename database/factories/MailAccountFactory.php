@@ -47,4 +47,17 @@ class MailAccountFactory extends Factory
             'token_expires_at' => now()->subHour(),
         ]);
     }
+
+    public function graphApplication(): static
+    {
+        return $this->state(fn () => [
+            'auth_type' => MailAccount::AUTH_GRAPH_APPLICATION,
+            'provider' => 'microsoft',
+            'imap_host' => 'outlook.office365.com',
+            'imap_password' => null,
+            'access_token' => null,
+            'refresh_token' => null,
+            'token_expires_at' => null,
+        ]);
+    }
 }

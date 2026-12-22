@@ -11,6 +11,9 @@ class MailAccount extends Model
 {
     use HasFactory, SoftDeletes;
 
+    /** Lettura con Microsoft Graph e permesso applicativo Mail.Read limitato alla casella (nessun token utente). */
+    public const AUTH_GRAPH_APPLICATION = 'graph_app';
+
     protected $fillable = [
         'company_id', 'name', 'type', 'email_address',
         'auth_type', 'provider', 'imap_host', 'imap_port',

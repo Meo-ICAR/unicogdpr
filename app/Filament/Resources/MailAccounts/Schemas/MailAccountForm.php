@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\MailAccounts\Schemas;
 
+use App\Models\MailAccount;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -59,6 +60,7 @@ class MailAccountForm
                         ->options([
                             'password' => 'Password / App Password',
                             'oauth2' => 'OAuth 2.0 (Google, Microsoft)',
+                            MailAccount::AUTH_GRAPH_APPLICATION => 'Microsoft 365: permesso applicativo (sola lettura)',
                         ]),
                     Select::make('provider')
                         ->label('Provider OAuth')
@@ -105,6 +107,18 @@ class MailAccountForm
                         ->visible(fn (Get $get) => $get('auth_type') === 'password')
                         ->requiredIf('auth_type', 'password')
                         ->dehydrated(fn ($state) => filled($state)),
+                ]),
+
+            Section::make('Microsoft 365 con permesso applicativo')
+                ->icon('heroicon-o-information-circle')
+                ->visible(fn (Get $get) => $get('auth_type') === MailAccount::AUTH_GRAPH_APPLICATION)
+                ->schema([
+                    Text::make(
+                        'La casella viene letta con Microsoft Graph tramite l\'app configurata nel server (services.msgraph), '
+                        .'senza password né accesso dell\'utente. L\'amministratore del tenant deve assegnare all\'app il ruolo '
+                        .'"Application Mail.Read" limitato a questa casella (Exchange Online, New-ManagementRoleAssignment con '
+                        .'-CustomResourceScope). Lo username IMAP indica la casella da leggere.'
+                    ),
                 ]),
 
             Section::make('Gmail / Google Workspace via password')

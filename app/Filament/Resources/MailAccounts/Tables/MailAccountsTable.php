@@ -53,8 +53,12 @@ class MailAccountsTable
                 TextColumn::make('auth_type')
                     ->label('Auth')
                     ->badge()
-                    ->formatStateUsing(fn (string $state) => $state === 'oauth2' ? 'OAuth 2.0' : 'Password')
-                    ->color(fn (string $state) => $state === 'oauth2' ? 'success' : 'gray'),
+                    ->formatStateUsing(fn (string $state) => match ($state) {
+                        'oauth2' => 'OAuth 2.0',
+                        MailAccount::AUTH_GRAPH_APPLICATION => 'Graph (app)',
+                        default => 'Password',
+                    })
+                    ->color(fn (string $state) => $state === 'password' ? 'gray' : 'success'),
                 IconColumn::make('is_active')
                     ->label('Attiva')
                     ->boolean(),
