@@ -330,4 +330,13 @@ class FetchMailAccountJobTest extends TestCase
         $this->assertSame($account->company_id, $email->complaintRegistry->company_id);
         $this->assertTrue(Filament::getTenant()->is($otherTenant));
     }
+
+    public function test_overlap_lock_expires_after_the_job_timeout(): void
+    {
+        $job = new FetchMailAccountJob(MailAccount::factory()->create());
+
+        $lock = $job->middleware()[0];
+
+        $this->assertGreaterThan($job->timeout, $lock->expiresAfter);
+    }
 }

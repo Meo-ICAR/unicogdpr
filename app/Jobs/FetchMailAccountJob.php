@@ -36,6 +36,12 @@ class FetchMailAccountJob implements ShouldQueue
     /** @var array<int, int> */
     public array $backoff = [60, 300, 900];
 
+    /**
+     * Secondi oltre i quali il worker interrompe la scansione; deve restare
+     * sotto il retry_after della coda (DB_QUEUE_RETRY_AFTER).
+     */
+    public int $timeout = 300;
+
     public function __construct(
         public MailAccount $account,
         public int $limit = 50,
@@ -48,7 +54,11 @@ class FetchMailAccountJob implements ShouldQueue
      */
     public function middleware(): array
     {
-        return [(new WithoutOverlapping('mail-account:'.$this->account->getKey()))->dontRelease()];
+        return [
+            (new WithoutOverlapping('mail-account:'.$this->account->getKey()))
+                ->dontRelease()
+                ->expireAfter($this->timeout + 60),
+        ];
     }
 
     /**
